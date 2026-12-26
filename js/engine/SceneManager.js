@@ -62,8 +62,9 @@ class SceneManager {
       return;
     }
 
-    // 如果是当前场景，不做任何操作
-    if (this.currentScene === newScene) {
+    // 同一场景也可能传入新的关卡或要求重新开始。
+    const sameScene = this.currentScene === newScene;
+    if (sameScene && data === null && !options.reload) {
       return;
     }
 
@@ -78,31 +79,22 @@ class SceneManager {
       // 执行切换动画
       await this._performTransition(newScene, options);
 
-      // 保存当前场景到栈中
-      if (this.currentScene) {
-        this.sceneStack.push(this.currentScene);
-      }
-
-      // 退出当前场景
-      if (this.currentScene && typeof this.currentScene.exit === 'function') {
-        this.currentScene.exit();
-      }
-
-      // 设置新场景
-      this.previousScene = this.currentScene;
-      this.currentScene = newScene;
-
-      // 初始化新场景
+      // 加载成功后再退出旧场景，避免失败时误显示上一局。
       if (typeof newScene.init === 'function') {
         await newScene.init(data);
       }
+
+      if (!sameScene && this.currentScene) {
+        if (!options.replace) this.sceneStack.push(this.currentScene);
+        this.currentScene.exit?.();
+      }
+      this.previousScene = this.currentScene;
+      this.currentScene = newScene;
 
       // 触发场景改变回调
       if (this.onSceneChange) {
         this.onSceneChange(this.previousScene, this.currentScene);
       }
-    } catch (error) {
-      console.error('场景切换失败:', error);
     } finally {
       this.isTransitioning = false;
 
@@ -124,7 +116,7 @@ class SceneManager {
     }
 
     const previousScene = this.sceneStack.pop();
-    await this.changeScene(previousScene.name, data);
+    await this.changeScene(previousScene.name, data, { replace: true });
   }
 
   /**
@@ -134,7 +126,7 @@ class SceneManager {
   async goToMainMenu(data = null) {
     // 清空场景栈
     this.sceneStack = [];
-    await this.changeScene('mainMenu', data);
+    await this.changeScene('mainMenu', data, { type: 'none', replace: true });
   }
 
   /**
@@ -144,7 +136,7 @@ class SceneManager {
   async restartGame(data = null) {
     // 清空场景栈，返回游戏场景
     this.sceneStack = [];
-    await this.changeScene('game', data);
+    await this.changeScene('game', data, { type: 'none', replace: true, reload: true });
   }
 
   /**

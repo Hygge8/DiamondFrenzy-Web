@@ -4,7 +4,9 @@
  * 负责处理游戏中的所有输入（键盘、鼠标、触控）
  */
 class InputManager {
-  constructor() {
+  constructor(canvas = document.getElementById('game-canvas')) {
+    this.canvas = canvas;
+    this.events = new AbortController();
     this.keys = new Map();
     this.previousKeys = new Map();
     this.pressedKeys = new Set();
@@ -42,9 +44,6 @@ class InputManager {
 
     // 绑定事件监听器
     this._bindEvents();
-
-    // 启动游戏手柄监听
-    this._startGamepadMonitoring();
   }
 
   _normalizeKeyCode(e) {
@@ -80,7 +79,9 @@ class InputManager {
   }
 
   _shouldHandleKeyboardEvent(e, code) {
+    if (!this.isEnabled || (this.isPaused && code !== 'Escape')) return false;
     if (!this._isGameKey(code)) return false;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return false;
 
     const target = e.target;
     if (this._isEditableTarget(target)) return false;
@@ -104,29 +105,29 @@ class InputManager {
    * @private
    */
   _bindEvents() {
-    // 键盘事件
-    window.addEventListener('keydown', e => this._onKeyDown(e), { capture: true });
-    window.addEventListener('keyup', e => this._onKeyUp(e), { capture: true });
+    const { signal } = this.events;
+    window.addEventListener('keydown', e => this._onKeyDown(e), { capture: true, signal });
+    window.addEventListener('keyup', e => this._onKeyUp(e), { capture: true, signal });
+    window.addEventListener('blur', () => this._clearAllKeys(), { signal });
+    window.addEventListener('gamepadconnected', e => this._onGamepadConnected(e), { signal });
+    window.addEventListener('gamepaddisconnected', e => this._onGamepadDisconnected(e), { signal });
 
-    // 鼠标事件
-    document.addEventListener('mousedown', e => this._onMouseDown(e));
-    document.addEventListener('mouseup', e => this._onMouseUp(e));
-    document.addEventListener('mousemove', e => this._onMouseMove(e));
-    document.addEventListener('wheel', e => this._onMouseWheel(e));
-    document.addEventListener('contextmenu', e => e.preventDefault());
+    // 只接管游戏画布，保留菜单和弹窗上的点击、滚动与触控。
+    if (!this.canvas) return;
+    this.canvas.addEventListener('mousedown', e => this._onMouseDown(e), { signal });
+    this.canvas.addEventListener('mouseup', e => this._onMouseUp(e), { signal });
+    this.canvas.addEventListener('mousemove', e => this._onMouseMove(e), { signal });
+    this.canvas.addEventListener('wheel', e => this._onMouseWheel(e), { passive: false, signal });
+    this.canvas.addEventListener('contextmenu', e => e.preventDefault(), { signal });
+    this.canvas.addEventListener('touchstart', e => this._onTouchStart(e), { passive: false, signal });
+    this.canvas.addEventListener('touchmove', e => this._onTouchMove(e), { passive: false, signal });
+    this.canvas.addEventListener('touchend', e => this._onTouchEnd(e), { passive: false, signal });
+    this.canvas.addEventListener('touchcancel', e => this._onTouchEnd(e), { passive: false, signal });
+  }
 
-    // 触控事件
-    document.addEventListener('touchstart', e => this._onTouchStart(e), { passive: false });
-    document.addEventListener('touchmove', e => this._onTouchMove(e), { passive: false });
-    document.addEventListener('touchend', e => this._onTouchEnd(e), { passive: false });
-    document.addEventListener('touchcancel', e => this._onTouchEnd(e), { passive: false });
-
-    // 游戏手柄事件
-    window.addEventListener('gamepadconnected', e => this._onGamepadConnected(e));
-    window.addEventListener('gamepaddisconnected', e => this._onGamepadDisconnected(e));
-
-    // 窗口失焦时清除按键状态
-    window.addEventListener('blur', () => this._clearAllKeys());
+  destroy() {
+    this.events.abort();
+    this.setEnabled(false);
   }
 
   /**
@@ -136,17 +137,12 @@ class InputManager {
    */
   _onKeyDown(e) {
     const key = this._normalizeKeyCode(e);
-    const shouldHandle = this._shouldHandleKeyboardEvent(e, key);
+    if (!this._shouldHandleKeyboardEvent(e, key)) return;
+    e.preventDefault();
 
-    if (shouldHandle) {
-      e.preventDefault();
-    }
-
-    if (!this.isEnabled || this.isPaused || !shouldHandle) return;
-
-    if (this.keys.get(key) !== true) {
-      this.pressedKeys.add(key);
-    }
+    // 按住方向键由关卡控制移动间隔，系统连发不能反复开关暂停。
+    if (e.repeat || this.keys.get(key) === true) return;
+    this.pressedKeys.add(key);
     this.keys.set(key, true);
 
     // 调用回调函数
@@ -605,6 +601,7 @@ class InputManager {
    */
   setPaused(paused) {
     this.isPaused = paused;
+    this._clearAllKeys();
   }
 
   /**
@@ -612,6 +609,7 @@ class InputManager {
    * @private
    */
   _clearAllKeys() {
+    this.touches.clear();
     this.keys.clear();
     this.previousKeys.clear();
     this.pressedKeys.clear();
@@ -627,7 +625,7 @@ class InputManager {
    * @private
    */
   _updateMousePosition(e) {
-    const rect = document.getElementById('game-canvas').getBoundingClientRect();
+    const rect = this.canvas.getBoundingClientRect();
     this.mouse.x = e.clientX - rect.left;
     this.mouse.y = e.clientY - rect.top;
   }
@@ -677,28 +675,13 @@ class InputManager {
   }
 
   /**
-   * 启动游戏手柄监控
-   * @private
-   */
-  _startGamepadMonitoring() {
-    const pollGamepad = () => {
-      if (navigator.getGamepads) {
-        const gamepads = navigator.getGamepads();
-        if (gamepads[this.gamepadIndex]) {
-          this.gamepad = gamepads[this.gamepadIndex];
-          this.gamepadConnected = true;
-        }
-      }
-      requestAnimationFrame(pollGamepad);
-    };
-    pollGamepad();
-  }
-
-  /**
    * 更新游戏手柄状态
    * @private
    */
   _updateGamepad() {
+    if (this.gamepadConnected && navigator.getGamepads) {
+      this.gamepad = navigator.getGamepads()[this.gamepadIndex];
+    }
     if (!this.gamepad || !this.gamepad.connected) return;
 
     // 更新按钮状态

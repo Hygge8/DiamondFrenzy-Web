@@ -9,6 +9,10 @@ function makeKeyEvent(type, options) {
 }
 
 describe('InputManager', () => {
+  let input;
+
+  afterEach(() => input.destroy());
+
   test('captures movement keys while a menu button still has focus in game view', () => {
     const { InputManager } = loadGameScripts();
 
@@ -19,7 +23,7 @@ describe('InputManager', () => {
       </div>
     `;
 
-    const input = new InputManager();
+    input = new InputManager();
     const button = document.getElementById('start-game');
     button.focus();
 
@@ -44,7 +48,7 @@ describe('InputManager', () => {
       <input id="setting-input" />
     `;
 
-    const input = new InputManager();
+    input = new InputManager();
     const field = document.getElementById('setting-input');
     field.focus();
 
@@ -54,5 +58,19 @@ describe('InputManager', () => {
     expect(result).toBe(true);
     expect(keydown.defaultPrevented).toBe(false);
     expect(input.isKeyDown('ArrowRight')).toBe(false);
+  });
+
+  test('触控和滚轮只在游戏画布内被拦截', () => {
+    const { InputManager } = loadGameScripts();
+    document.body.innerHTML = '<button id="menu">主菜单</button><canvas id="game-canvas"></canvas>';
+    input = new InputManager();
+    const menu = document.getElementById('menu');
+    const canvas = document.getElementById('game-canvas');
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'wheel']) {
+      const event = new Event(type, { cancelable: true, bubbles: true });
+      event.changedTouches = [];
+      expect(menu.dispatchEvent(event)).toBe(true);
+      expect(canvas.dispatchEvent(event)).toBe(false);
+    }
   });
 });

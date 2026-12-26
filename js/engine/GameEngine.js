@@ -46,7 +46,8 @@ class GameEngine {
 
     // 引擎组件
     this.assetManager = new AssetManager();
-    this.inputManager = new InputManager();
+    this.inputManager = new InputManager(this.canvas);
+    this.inputManager.setEnabled(false);
     this.audioManager = new AudioManager();
     this.sceneManager = new SceneManager(); // 立即初始化
 
@@ -130,6 +131,13 @@ class GameEngine {
       this._registerScenes();
 
       // 绑定关卡管理器回调
+      this.levelManager.onLevelLoad = () => {
+        // 重试和下一关也可以直接加载关卡，清除上一局的按键和暂停状态。
+        this.inputManager.setEnabled(false);
+        this.resume();
+        this.inputManager.setEnabled(this.isLevelActive());
+        this.lastTime = performance.now();
+      };
       this.levelManager.onLevelComplete = this._onLevelComplete.bind(this);
       this.levelManager.onLevelFail = this._onLevelFail.bind(this);
 
@@ -171,6 +179,8 @@ class GameEngine {
     try {
       this.isRunning = true;
       this.isPaused = false;
+      this.inputManager.setPaused(false);
+      this.inputManager.setEnabled(this.isLevelActive());
       this.lastTime = performance.now();
 
       // 开始游戏循环
@@ -192,6 +202,7 @@ class GameEngine {
     console.log('停止游戏引擎...');
 
     this.isRunning = false;
+    this.inputManager.setEnabled(false);
 
     // 取消动画帧
     if (this.gameLoop) {
@@ -205,16 +216,26 @@ class GameEngine {
     }
   }
 
+  // 暂停时仍属于当前关卡，允许通过退出键继续。
+  isLevelActive() {
+    const level = this.levelManager;
+    return this.isRunning && !this.sceneManager.isTransitioning &&
+      this.sceneManager.isInScene('game') && level.isLevelLoaded &&
+      !level.isLevelCompleted && !level.isLevelFailed;
+  }
+
   /**
    * 暂停游戏
    */
   pause() {
-    if (!this.isRunning || this.isPaused) {
+    if (!this.isLevelActive() || this.isPaused) {
       return;
     }
 
     console.log('暂停游戏');
     this.isPaused = true;
+    this.inputManager.setPaused(true);
+    this.levelManager.setGameState(this.getGameState());
 
     // 暂停音频
     this.audioManager.pauseMusic();
@@ -235,6 +256,8 @@ class GameEngine {
 
     console.log('恢复游戏');
     this.isPaused = false;
+    this.inputManager.setPaused(false);
+    this.levelManager.setGameState(this.getGameState());
 
     // 恢复音频
     this.audioManager.resumeMusic();
@@ -429,6 +452,10 @@ class GameEngine {
    */
   async _initGameSystems() {
     // 初始化场景管理器
+    this.sceneManager.setTransitionStartCallback(() => this.inputManager.setEnabled(false));
+    this.sceneManager.setTransitionEndCallback(() => {
+      this.inputManager.setEnabled(this.isLevelActive());
+    });
     this.sceneManager.setSceneChangeCallback(this._onSceneChange.bind(this));
 
     // 初始化音频管理器
@@ -451,6 +478,8 @@ class GameEngine {
     this.stop();
 
     // 销毁各个组件
+    document.removeEventListener('visibilitychange', this._onVisibilityChange);
+    this.inputManager.destroy();
     this.sceneManager.destroy();
     this.assetManager.unloadAll();
     this.audioManager.destroy();
@@ -490,6 +519,7 @@ class GameEngine {
    * @private
    */
   _onLevelComplete(data) {
+    this.inputManager.setEnabled(false);
     if (this.onLevelComplete) {
       this.onLevelComplete(data);
     }
@@ -500,6 +530,7 @@ class GameEngine {
    * @private
    */
   _onLevelFail(data) {
+    this.inputManager.setEnabled(false);
     if (this.onLevelFail) {
       this.onLevelFail(data);
     }
@@ -510,12 +541,7 @@ class GameEngine {
    * @private
    */
   _setupCanvas() {
-    // 设置画布尺寸
-    const rect = this.canvas.getBoundingClientRect();
-    this.canvas.width = rect.width || 800;
-    this.canvas.height = rect.height || 600;
-
-    // 设置画布样式
+    // 页面负责确定画布尺寸，避免隐藏期间读取到零宽高。
     this.ctx.imageSmoothingEnabled = false; // 像素风格游戏
 
     // 设置变换原点
@@ -527,10 +553,11 @@ class GameEngine {
    * @private
    */
   _bindEvents() {
-    // 窗口大小改变事件
-    window.addEventListener('resize', () => {
-      this._handleResize();
-    });
+    // 浏览器在后台会暂停绘制，避免切回时把离开期间的时间计入关卡。
+    this._onVisibilityChange = () => {
+      if (document.hidden) this.pause();
+    };
+    document.addEventListener('visibilitychange', this._onVisibilityChange);
 
     // 键盘事件
     this.inputManager.addKeyDownCallback('Escape', () => {
@@ -542,21 +569,6 @@ class GameEngine {
       this.toggleDebugMode();
     });
   }
-
-  /**
-   * 处理窗口大小改变
-   * @private
-   */
-  _handleResize() {
-    this._setupCanvas();
-    // 可以在这里添加其他响应式处理
-  }
-
-
-
-
-
-
 
   /**
    * 游戏主循环
@@ -599,23 +611,19 @@ class GameEngine {
    * @private
    */
   _update() {
-    // 更新输入管理器
-    // 更新场景管理器
+    if (this.isPaused) return;
     this.sceneManager.update(this.deltaTime);
 
-    const gameState = this.getGameState();
-    this.levelManager.setGameState(gameState);
-    this.enemyManager.setGameState(gameState);
+    if (this.isLevelActive()) {
+      this.levelManager.setGameState(this.getGameState());
+      this.levelManager.update(this.deltaTime);
 
-    // 更新关卡管理器
-    this.levelManager.update(this.deltaTime);
-
-    // 触发更新回调
-    if (this.onUpdate) {
-      this.onUpdate(this.deltaTime);
+      if (this.onUpdate) {
+        this.onUpdate(this.deltaTime);
+      }
     }
 
-    // Store edge-triggered input state after gameplay systems have read it.
+    // 关卡读取完本帧输入后再清除按键变化。
     this.inputManager.update();
   }
 
@@ -648,7 +656,11 @@ class GameEngine {
   }
 
   _onSceneChange(previousScene, currentScene) {
-    console.log('Scene changed:', previousScene?.name || 'none', '->', currentScene?.name || 'none');
+    if (currentScene.name !== 'game') {
+      this.isPaused = false;
+      this.inputManager.setPaused(false);
+    }
+    this.levelManager.setGameState(this.getGameState());
   }
 
   _updateFPS() {

@@ -4,9 +4,13 @@ All notable changes to Diamond Frenzy Web are documented here.
 
 ## Unreleased
 
-- More levels and puzzle mechanics.
-- Improved sound effects and visual polish.
-- Better mobile layout tuning.
+- Added two original Lava Mine levels with collectible keys and gates.
+- Added difficulty settings with 1, 3, or 5 health points.
+- Added a generated original ruins illustration to the home screen and captured playable screenshots.
+- Added a GitHub Pages workflow that tests and publishes the static site after every main-branch update.
+- Added tile art with world-specific palettes, lighting, animated diamonds, torches, characters, boulders, snakes, keys, gates, and exits.
+- Added short Web Audio fallback effects so interactions still have feedback without bundled recordings.
+- Refined mobile controls, pause dialogs, level selection, progress resume, and responsive layout.
 
 ## 2026-07-03
 

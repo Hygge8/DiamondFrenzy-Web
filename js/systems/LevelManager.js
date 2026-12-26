@@ -11,7 +11,6 @@ class LevelManager {
     this.isLevelLoaded = false;
     this.isLevelCompleted = false;
     this.isLevelFailed = false;
-    this.levelStartTime = 0;
     this.levelElapsedTime = 0;
 
     this.entities = [];
@@ -56,13 +55,15 @@ class LevelManager {
   }
 
   _createSampleLevels() {
+    // 地图中 # 是墙，. 是泥土，空格是通道；P 为起点，E 为出口。
+    // D 是钻石，R 是巨石，S 是蛇，H 是锤子，K 是钥匙，G 是闸门。
     this.worlds.angkor_wat = {
-      name: 'Angkor Wat',
-      description: 'Ancient temple ruins with dirt tunnels, gems, snakes, and falling stones.',
+      name: '吴哥窟',
+      description: '穿过遗迹中的土层，避开蛇与落石。',
       levels: [
         this._buildLevel({
           id: 1,
-          name: 'Angkor Wat - Entry Temple',
+          name: '吴哥窟 · 遗迹入口',
           world: 'angkor_wat',
           timeLimit: 300000,
           map: [
@@ -85,7 +86,7 @@ class LevelManager {
         }),
         this._buildLevel({
           id: 2,
-          name: 'Angkor Wat - Hidden Passage',
+          name: '吴哥窟 · 秘密通道',
           world: 'angkor_wat',
           timeLimit: 360000,
           map: [
@@ -110,12 +111,12 @@ class LevelManager {
     };
 
     this.worlds.bavaria = {
-      name: 'Bavaria',
-      description: 'Dungeon rooms with tighter corridors and heavier boulders.',
+      name: '巴伐利亚',
+      description: '在地牢狭道中推开巨石，寻找出口。',
       levels: [
         this._buildLevel({
           id: 3,
-          name: 'Bavaria - Dungeon Gate',
+          name: '巴伐利亚 · 地牢大门',
           world: 'bavaria',
           timeLimit: 390000,
           map: [
@@ -140,12 +141,12 @@ class LevelManager {
     };
 
     this.worlds.tibet = {
-      name: 'Tibet',
-      description: 'Snow cave layout with longer routes and exposed rock traps.',
+      name: '西藏雪洞',
+      description: '沿冰封回廊探路，留意头顶的巨石。',
       levels: [
         this._buildLevel({
           id: 4,
-          name: 'Tibet - Snow Cave',
+          name: '西藏雪洞 · 冰封回廊',
           world: 'tibet',
           timeLimit: 420000,
           map: [
@@ -163,6 +164,60 @@ class LevelManager {
             '#....#.....R......#',
             '#.##.#.##########.#',
             '#D.................#',
+            '####################',
+          ],
+        }),
+      ],
+    };
+
+    // 新世界追加在末尾，已有存档按关卡下标读取。
+    this.worlds.mine = {
+      name: '熔岩矿井',
+      description: '寻找钥匙，一把钥匙只能打开一道闸门。',
+      levels: [
+        this._buildLevel({
+          id: 5,
+          name: '熔岩矿井 · 赤铜闸门',
+          world: 'mine',
+          timeLimit: 420000,
+          map: [
+            '####################',
+            '#P.D....#.....D...E#',
+            '#.###.#.#.###.###..#',
+            '#...#.#..G..#...#..#',
+            '###.#.####.####.#..#',
+            '#D..#.H.#...D.#..R.#',
+            '#.#.###.#.###.#.#.##',
+            '#.#...R.#.. S ..#..#',
+            '#.###.#.#.#######..#',
+            '#K..#.#.#.....R...D#',
+            '###.#.#.#####.###..#',
+            '#...#...#...#...#..#',
+            '#.#####.#.#####.#..#',
+            '#....D..#D.........#',
+            '####################',
+          ],
+        }),
+        this._buildLevel({
+          id: 6,
+          name: '熔岩矿井 · 双锁深井',
+          world: 'mine',
+          timeLimit: 480000,
+          map: [
+            '####################',
+            '#P..D.#...D.#..D..E#',
+            '#.##..#.#.#.#.####.#',
+            '#....H#.#.#.#.#..#.#',
+            '####.##.#.###.#R.#.#',
+            '#K.R..#.#...#.#..#.#',
+            '#####.#.###.#.#.##.#',
+            '#...#.#...#.#D. S..#',
+            '#.#.#.###.#.##.#.#.#',
+            '#.#..DG..R..#....#.#',
+            '#.###.#.#.###.####.#',
+            '#..S..#D..#.G...R..#',
+            '#.###.#.###.###.##.#',
+            '#D....#....K#....D.#',
             '####################',
           ],
         }),
@@ -202,13 +257,13 @@ class LevelManager {
         return `${row.slice(0, -1)}${'.'.repeat(width - row.length)}#`;
       }
 
-      throw new Error(`Invalid map row ${index}: expected ${width}, got ${row.length}`);
+      throw new Error(`地图第 ${index + 1} 行宽度应为 ${width}，实际为 ${row.length}`);
     });
   }
 
   async loadLevel(levelIndex) {
-    if (levelIndex < 0 || levelIndex >= this.levels.length) {
-      console.error(`Invalid level index: ${levelIndex}`);
+    if (!Number.isInteger(levelIndex) || levelIndex < 0 || levelIndex >= this.levels.length) {
+      console.error(`无效的关卡编号 ${levelIndex}`);
       return false;
     }
 
@@ -229,12 +284,13 @@ class LevelManager {
       this.isLevelLoaded = true;
       this.isLevelCompleted = false;
       this.isLevelFailed = false;
-      this.levelStartTime = Date.now();
       this.levelElapsedTime = 0;
       this.moveCooldown = 0;
       this.rockTimer = 0;
       this.enemyTimer = 0;
-      this.message = 'Collect every diamond, then reach the exit.';
+      this.message = this.currentLevel.world === 'mine'
+        ? '拾取钥匙，走向闸门即可开锁'
+        : '收齐钻石，再前往出口';
       this.messageTimer = 2600;
       this.camera = {
         x: 0,
@@ -250,7 +306,7 @@ class LevelManager {
 
       return true;
     } catch (error) {
-      console.error('Failed to load level:', error);
+      console.error('关卡加载失败', error);
       console.error(error.stack);
       return false;
     }
@@ -273,10 +329,11 @@ class LevelManager {
         } else if (tile === 'S') {
           this.enemies.push(this._makeGridObject('snake', col, row, { direction: 1 }));
           this.grid[row][col] = ' ';
-        } else if (tile === 'H') {
-          this.items.push(this._makeGridObject('hammer', col, row, {
-            itemType: 'hammer',
-            name: 'Hammer',
+        } else if (tile === 'H' || tile === 'K') {
+          const itemType = tile === 'H' ? 'hammer' : 'key';
+          this.items.push(this._makeGridObject(itemType, col, row, {
+            itemType,
+            name: tile === 'H' ? '锤子' : '钥匙',
             quantity: 1,
           }));
           this.grid[row][col] = ' ';
@@ -300,6 +357,11 @@ class LevelManager {
       this.player = this._makeFallbackPlayer(x, y);
     }
 
+    const difficulty = window.StorageUtils?.get('setting_difficulty', 'normal');
+    const healthByDifficulty = { easy: 5, normal: 3, hard: 1 };
+    const maxHealth = healthByDifficulty[difficulty] || healthByDifficulty.normal;
+    this.player.maxHealth = maxHealth;
+    this.player.health = maxHealth;
     this.player.width = playerSize;
     this.player.height = playerSize;
     this.player.gridCol = start.col;
@@ -375,10 +437,20 @@ class LevelManager {
     return this.gameState;
   }
 
-  update(deltaTime) {
-    if (!this.isLevelLoaded || this.isLevelCompleted || this.isLevelFailed) return;
+  _canAct() {
+    return this.isLevelLoaded && !this.isLevelCompleted && !this.isLevelFailed
+      && !this.player.isDead && !this.gameState?.isPaused;
+  }
 
-    this.levelElapsedTime = Date.now() - this.levelStartTime;
+  update(deltaTime) {
+    if (!this._canAct()) return;
+
+    // 只累计正在游玩的帧，暂停和切出游戏时不消耗时限。
+    this.levelElapsedTime += deltaTime;
+    if (this.currentLevel.timeLimit && this.levelElapsedTime >= this.currentLevel.timeLimit) {
+      this._failLevel('time_limit');
+      return;
+    }
     this.moveCooldown = Math.max(0, this.moveCooldown - deltaTime);
     this.rockTimer += deltaTime;
     this.enemyTimer += deltaTime;
@@ -386,19 +458,16 @@ class LevelManager {
 
     this._updatePlayerStatus(deltaTime);
     this._handleInput();
+    if (!this._canAct()) return;
 
     if (this.rockTimer >= 240) {
-      this.rockTimer = 0;
+      this.rockTimer %= 240;
       this._updateBoulders();
     }
 
-    if (this.enemyTimer >= 430) {
-      this.enemyTimer = 0;
+    if (this._canAct() && this.enemyTimer >= 430) {
+      this.enemyTimer %= 430;
       this._updateEnemies();
-    }
-
-    if (this.currentLevel.timeLimit && this.levelElapsedTime >= this.currentLevel.timeLimit) {
-      this._failLevel('time_limit');
     }
   }
 
@@ -416,7 +485,7 @@ class LevelManager {
 
   _handleInput() {
     const input = this.gameState?.inputManager;
-    if (!input || this.moveCooldown > 0) return;
+    if (!input) return;
 
     if (this._isInputActive(input, 'Digit1')) {
       this.player.selectItem?.(0);
@@ -443,11 +512,13 @@ class LevelManager {
   }
 
   _isInputActive(input, code) {
-    return input.isKeyPressed?.(code) || input.isKeyDown(code);
+    // 短按立即响应，只有持续按住才需要等待下一步。
+    return input.isKeyPressed?.(code) || (this.moveCooldown <= 0 && input.isKeyDown(code));
   }
 
   movePlayer(dx, dy) {
-    if (!this.player || this.player.isDead || this.isLevelCompleted) return false;
+    if (!this._canAct() || !Number.isInteger(dx) || !Number.isInteger(dy)
+      || Math.abs(dx) + Math.abs(dy) !== 1) return false;
 
     const targetCol = this.playerGrid.col + dx;
     const targetRow = this.playerGrid.row + dy;
@@ -455,9 +526,11 @@ class LevelManager {
 
     if (dx < 0) this.player.facingDirection = 'left';
     if (dx > 0) this.player.facingDirection = 'right';
+    if (dy < 0) this.player.facingDirection = 'up';
+    if (dy > 0) this.player.facingDirection = 'down';
 
     if (targetTile === null || targetTile === '#') {
-      this._setMessage('Solid wall.');
+      this._setMessage('这里是石墙，试试绕路');
       return false;
     }
 
@@ -467,13 +540,27 @@ class LevelManager {
         return true;
       }
 
-      this._setMessage('Boulder blocks the way.');
+      const firstRock = this.currentLevel.id === 1 && targetCol === 5 && targetRow === 1;
+      this._setMessage(firstRock && !this.player.inventory.length
+        ? '回到起点，向下挖土找到锤子'
+        : '横推到空地，或用锤子敲碎巨石');
       return false;
     }
 
     if (targetTile === 'E' && !this._isExitUnlocked()) {
-      this._setMessage('The exit opens after every diamond is collected.');
+      this._setMessage(`还差 ${this.player.totalDiamonds - this.player.diamondsCollected} 颗钻石`);
       return false;
+    }
+
+    if (targetTile === 'G') {
+      if (this.player.keys === 0) {
+        this._setMessage('闸门上锁了，先去找钥匙');
+        return false;
+      }
+      this.player.keys--;
+      this._setTile(targetCol, targetRow, ' ');
+      this._setMessage('已用一把钥匙打开闸门');
+      window.audioManager?.playSFX?.('gate.wav', 0.7);
     }
 
     if (targetTile === '.') {
@@ -495,7 +582,7 @@ class LevelManager {
     const nextCol = col + dx;
     const nextRow = row;
 
-    if (!this._isOpenForBoulder(nextCol, nextRow)) return false;
+    if (!this._isClearPassage(nextCol, nextRow)) return false;
 
     const boulder = this._findBoulderAt(col, row);
     if (!boulder) return false;
@@ -504,12 +591,14 @@ class LevelManager {
     this._setTile(nextCol, nextRow, 'R');
     boulder.col = nextCol;
     boulder.row = nextRow;
+    boulder.falling = false;
     this._syncObjectPixel(boulder);
-    this._setMessage('Boulder pushed.');
+    this._setMessage('已推开巨石');
     return true;
   }
 
   useSelectedTool() {
+    if (!this._canAct()) return false;
     const used = this._useSelectedTool();
     if (used) {
       this.moveCooldown = 160;
@@ -520,13 +609,14 @@ class LevelManager {
   _useSelectedTool() {
     const selected = this.player.inventory?.[this.player.selectedItemIndex];
     if (!selected || selected.type !== 'hammer') {
-      this._setMessage('No hammer selected.');
+      this._setMessage('先去拾取锤子');
       return false;
     }
 
-    const facing = this.player.facingDirection === 'left' ? -1 : 1;
-    const targetCol = this.playerGrid.col + facing;
-    const targetRow = this.playerGrid.row;
+    const offsets = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+    const [dx, dy] = offsets[this.player.facingDirection];
+    const targetCol = this.playerGrid.col + dx;
+    const targetRow = this.playerGrid.row + dy;
     const tile = this._getTile(targetCol, targetRow);
 
     if (tile === 'R') {
@@ -537,7 +627,8 @@ class LevelManager {
       }
       this._setTile(targetCol, targetRow, ' ');
       this.player.score += 25;
-      this._setMessage('Hammer broke the boulder.');
+      this._setMessage('巨石已敲碎');
+      window.audioManager?.playSFX?.('break.wav', 0.7);
       return true;
     }
 
@@ -547,7 +638,7 @@ class LevelManager {
       return true;
     }
 
-    this._setMessage('Hammer needs dirt or a boulder.');
+    this._setMessage('请面向泥土或巨石挥锤');
     return false;
   }
 
@@ -565,7 +656,7 @@ class LevelManager {
       }
 
       if (this._isExitUnlocked()) {
-        this._setMessage('All diamonds collected. Find the exit.');
+        this._setMessage('钻石已集齐，快去出口');
       }
     }
 
@@ -573,15 +664,22 @@ class LevelManager {
     if (item) {
       item.isActive = false;
       item.isDead = true;
-      this.player.addItem?.({
-        type: item.itemType,
-        itemType: item.itemType,
-        name: item.name,
-        quantity: item.quantity || 1,
-        cooldown: 0,
-        use: () => true,
-      });
-      this._setMessage(`${item.name} collected.`);
+      if (item.itemType === 'key') {
+        this.player.keys++;
+        this._setMessage('已拾取钥匙，走向闸门即可开锁');
+        window.audioManager?.playSFX?.('key.wav', 0.7);
+      } else {
+        this.player.addItem?.({
+          type: item.itemType,
+          itemType: item.itemType,
+          name: item.name,
+          quantity: item.quantity || 1,
+          cooldown: 0,
+          use: () => true,
+        });
+        window.audioManager?.playSFX?.('hammer.wav', 0.6);
+        this._setMessage(`已拾取${item.name}`);
+      }
     }
 
     const enemy = this.enemies.find(entry => entry.col === col && entry.row === row && entry.isActive);
@@ -596,16 +694,23 @@ class LevelManager {
       .sort((a, b) => b.row - a.row);
 
     activeBoulders.forEach(boulder => {
+      if (!this._canAct()) return;
       const belowCol = boulder.col;
       const belowRow = boulder.row + 1;
 
       if (this._isPlayerAt(belowCol, belowRow)) {
-        this._damagePlayer(1, 'boulder');
+        // 只有已经下落的巨石才会砸伤玩家，静止的巨石可从下方敲碎。
+        if (boulder.falling) this._damagePlayer(1, 'boulder');
+        boulder.falling = false;
         return;
       }
 
-      if (!this._isOpenForBoulder(belowCol, belowRow)) return;
+      if (!this._isClearPassage(belowCol, belowRow)) {
+        boulder.falling = false;
+        return;
+      }
 
+      boulder.falling = true;
       this._setTile(boulder.col, boulder.row, ' ');
       this._setTile(belowCol, belowRow, 'R');
       boulder.col = belowCol;
@@ -616,7 +721,7 @@ class LevelManager {
 
   _updateEnemies() {
     this.enemies.forEach(enemy => {
-      if (!enemy.isActive || enemy.isDead) return;
+      if (!this._canAct() || !enemy.isActive || enemy.isDead) return;
 
       if (this._isPlayerAt(enemy.col, enemy.row)) {
         this._damagePlayer(1, 'enemy');
@@ -626,16 +731,10 @@ class LevelManager {
       const nextCol = enemy.col + enemy.direction;
       const nextRow = enemy.row;
 
-      if (this._isPlayerAt(nextCol, nextRow)) {
+      if (this._isClearPassage(nextCol, nextRow)) {
         enemy.col = nextCol;
         this._syncObjectPixel(enemy);
-        this._damagePlayer(1, 'enemy');
-        return;
-      }
-
-      if (this._isOpenForEnemy(nextCol, nextRow)) {
-        enemy.col = nextCol;
-        this._syncObjectPixel(enemy);
+        if (this._isPlayerAt(nextCol, nextRow)) this._damagePlayer(1, 'enemy');
       } else {
         enemy.direction *= -1;
       }
@@ -650,18 +749,9 @@ class LevelManager {
     this._updateCamera(canvasWidth, canvasHeight);
 
     ctx.save();
-    this._renderViewportBackdrop(ctx, canvasWidth, canvasHeight);
     ctx.translate(-Math.round(this.camera.x), -Math.round(this.camera.y));
-    this._renderBackground(ctx);
-    this._renderGrid(ctx);
-    this._renderDiamonds(ctx);
-    this._renderItems(ctx);
-    this._renderBoulders(ctx);
-    this._renderEnemies(ctx);
-    this._renderPlayer(ctx);
-
+    window.TileArt.render(ctx, this);
     ctx.restore();
-    this._renderStatusText(ctx, canvasWidth, canvasHeight);
   }
 
   _updateCamera(viewportWidth, viewportHeight) {
@@ -686,208 +776,8 @@ class LevelManager {
     this.camera.y += (this.camera.targetY - this.camera.y) * this.cameraFollowStrength;
   }
 
-  _renderViewportBackdrop(ctx, viewportWidth, viewportHeight) {
-    ctx.fillStyle = '#15100c';
-    ctx.fillRect(0, 0, viewportWidth, viewportHeight);
-  }
-
-  _renderBackground(ctx) {
-    const colors = {
-      angkor_wat: ['#2a1d12', '#4b3522'],
-      bavaria: ['#15191d', '#2b343d'],
-      tibet: ['#172433', '#dbe8f0'],
-    };
-    const palette = colors[this.currentLevel.world] || ['#121212', '#242424'];
-    const gradient = ctx.createLinearGradient(0, 0, 0, this.currentLevel.height);
-    gradient.addColorStop(0, palette[0]);
-    gradient.addColorStop(1, palette[1]);
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, this.currentLevel.width, this.currentLevel.height);
-  }
-
-  _renderGrid(ctx) {
-    for (let row = 0; row < this.gridRows; row++) {
-      for (let col = 0; col < this.gridCols; col++) {
-        this._renderTile(ctx, col, row, this.grid[row][col]);
-      }
-    }
-  }
-
-  _renderTile(ctx, col, row, tile) {
-    const x = col * this.tileSize;
-    const y = row * this.tileSize;
-
-    if (tile === '#') {
-      ctx.fillStyle = this.currentLevel.world === 'tibet' ? '#8fa5b5' : '#655141';
-      ctx.fillRect(x, y, this.tileSize, this.tileSize);
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.strokeRect(x + 0.5, y + 0.5, this.tileSize - 1, this.tileSize - 1);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-      ctx.fillRect(x + 4, y + 7, this.tileSize - 8, 3);
-      return;
-    }
-
-    if (tile === '.') {
-      ctx.fillStyle = this.currentLevel.world === 'tibet' ? '#c6d2d8' : '#7a5531';
-      ctx.fillRect(x, y, this.tileSize, this.tileSize);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-      ctx.fillRect(x + 5, y + 8, 8, 4);
-      ctx.fillRect(x + 23, y + 23, 10, 5);
-    } else {
-      ctx.fillStyle = this.currentLevel.world === 'bavaria' ? '#2a2520' : '#2b2118';
-      ctx.fillRect(x, y, this.tileSize, this.tileSize);
-    }
-
-    if (tile === 'E') {
-      const unlocked = this._isExitUnlocked();
-      ctx.fillStyle = unlocked ? '#1f8f58' : '#59344a';
-      ctx.fillRect(x + 4, y + 4, this.tileSize - 8, this.tileSize - 8);
-      ctx.strokeStyle = unlocked ? '#6df0a3' : '#c486a2';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(x + 8, y + 8, this.tileSize - 16, this.tileSize - 16);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(unlocked ? 'EXIT' : 'LOCK', x + this.tileSize / 2, y + 24);
-    }
-
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(x + 0.5, y + 0.5, this.tileSize - 1, this.tileSize - 1);
-  }
-
-  _renderDiamonds(ctx) {
-    this.diamonds.forEach(diamond => {
-      if (diamond.isCollected || diamond.isDead) return;
-
-      const cx = diamond.x + this.tileSize / 2;
-      const cy = diamond.y + this.tileSize / 2;
-      const radius = this.tileSize * 0.3;
-      ctx.fillStyle = '#42d9ff';
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - radius);
-      ctx.lineTo(cx + radius, cy);
-      ctx.lineTo(cx, cy + radius * 1.1);
-      ctx.lineTo(cx - radius, cy);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#e7fbff';
-      ctx.fillRect(cx - radius * 0.22, cy - radius * 0.65, radius * 0.44, radius * 0.34);
-    });
-  }
-
-  _renderItems(ctx) {
-    this.items.forEach(item => {
-      if (!item.isActive || item.isDead) return;
-
-      const x = item.x;
-      const y = item.y;
-      const inset = this.tileSize * 0.25;
-      ctx.fillStyle = '#d9b35f';
-      ctx.fillRect(x + inset, y + inset, this.tileSize * 0.5, this.tileSize * 0.16);
-      ctx.fillStyle = '#7a5130';
-      ctx.fillRect(x + this.tileSize * 0.47, y + this.tileSize * 0.36, this.tileSize * 0.1, this.tileSize * 0.42);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `${Math.floor(this.tileSize * 0.26)}px monospace`;
-      ctx.textAlign = 'center';
-      ctx.fillText('H', x + this.tileSize / 2, y + this.tileSize * 0.88);
-    });
-  }
-
-  _renderBoulders(ctx) {
-    this.obstacles.forEach(boulder => {
-      if (!boulder.isActive || boulder.isDead) return;
-
-      const cx = boulder.x + this.tileSize / 2;
-      const cy = boulder.y + this.tileSize / 2;
-      const radius = this.tileSize * 0.36;
-      ctx.fillStyle = '#716c66';
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
-      ctx.beginPath();
-      ctx.arc(cx - radius * 0.35, cy - radius * 0.35, radius * 0.28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.stroke();
-    });
-  }
-
-  _renderEnemies(ctx) {
-    this.enemies.forEach(enemy => {
-      if (!enemy.isActive || enemy.isDead) return;
-
-      const x = enemy.x;
-      const y = enemy.y;
-      const bodyY = y + this.tileSize * 0.52;
-      const facingHeadX = enemy.direction > 0 ? x + this.tileSize * 0.66 : x + this.tileSize * 0.16;
-      ctx.fillStyle = '#ba2737';
-      ctx.fillRect(x + this.tileSize * 0.18, bodyY, this.tileSize * 0.62, this.tileSize * 0.16);
-      ctx.fillRect(facingHeadX, y + this.tileSize * 0.42, this.tileSize * 0.18, this.tileSize * 0.18);
-      ctx.fillStyle = '#ffe9a6';
-      ctx.fillRect(x + (enemy.direction > 0 ? this.tileSize * 0.78 : this.tileSize * 0.2), y + this.tileSize * 0.47, 3, 3);
-    });
-  }
-
-  _renderPlayer(ctx) {
-    if (!this.player || this.player.isDead) return;
-
-    ctx.save();
-    if (this.player.invulnerable && Math.floor(Date.now() / 100) % 2 === 0) {
-      ctx.globalAlpha = 0.45;
-    }
-
-    const x = this.player.x;
-    const y = this.player.y;
-    const size = this.player.width || this.tileSize * 0.66;
-    const hatY = y + size * 0.1;
-    const faceY = y + size * 0.25;
-    const bodyY = y + size * 0.48;
-
-    ctx.fillStyle = '#c99645';
-    ctx.fillRect(x + size * 0.18, hatY, size * 0.58, size * 0.2);
-    ctx.fillStyle = '#8a5d2a';
-    ctx.fillRect(x + size * 0.12, bodyY, size * 0.7, size * 0.34);
-    ctx.fillStyle = '#f0c18a';
-    ctx.fillRect(x + size * 0.26, faceY, size * 0.4, size * 0.3);
-    ctx.fillStyle = '#263238';
-    ctx.fillRect(
-      x + (this.player.facingDirection === 'left' ? size * 0.32 : size * 0.58),
-      y + size * 0.36,
-      size * 0.08,
-      size * 0.08
-    );
-    ctx.fillStyle = '#29475f';
-    ctx.fillRect(x + size * 0.25, y + size * 0.8, size * 0.46, size * 0.14);
-    ctx.restore();
-  }
-
-  _renderStatusText(ctx, viewportWidth, viewportHeight) {
-    ctx.save();
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-    ctx.fillRect(8, 8, 360, 44);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '14px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText(this.currentLevel.name, 18, 26);
-    ctx.fillText(`Diamonds ${this.player.diamondsCollected}/${this.player.totalDiamonds}`, 18, 44);
-
-    if (this.message && this.messageTimer > 0) {
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.65)';
-      const messageWidth = Math.min(520, viewportWidth - 40);
-      const messageX = (viewportWidth - messageWidth) / 2;
-      const messageY = viewportHeight - 58;
-      ctx.fillRect(messageX, messageY, messageWidth, 34);
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.fillText(this.message, viewportWidth / 2, messageY + 23);
-    }
-    ctx.restore();
-  }
-
   _damagePlayer(amount, source) {
-    if (!this.player || this.player.invulnerable || this.player.isDead) return;
+    if (!this._canAct() || this.player.invulnerable) return;
 
     this.player.health = Math.max(0, this.player.health - amount);
     this.player.invulnerable = true;
@@ -904,12 +794,12 @@ class LevelManager {
       return;
     }
 
-    this._setMessage(source === 'boulder' ? 'A falling boulder hit you.' : 'Enemy hit you.');
+    this._setMessage(source === 'boulder' ? '被落石砸中，已回到起点' : '被蛇咬伤，已回到起点');
     this._setPlayerGridPosition(this.playerStartGrid.col, this.playerStartGrid.row);
   }
 
   _completeLevel() {
-    if (this.isLevelCompleted) return;
+    if (!this._canAct()) return;
 
     this.isLevelCompleted = true;
 
@@ -1034,21 +924,13 @@ class LevelManager {
     return this.playerGrid.col === col && this.playerGrid.row === row;
   }
 
-  _isOpenForBoulder(col, row) {
-    const tile = this._getTile(col, row);
-    if (tile !== ' ') return false;
-    if (this._isPlayerAt(col, row)) return true;
+  _isClearPassage(col, row) {
+    if (this._getTile(col, row) !== ' ') return false;
+    // 留出复活位置，避免落石和巡逻的蛇堵死起点。
+    if (col === this.playerStartGrid.col && row === this.playerStartGrid.row) return false;
     if (this.diamonds.some(item => item.col === col && item.row === row && !item.isCollected)) return false;
     if (this.items.some(item => item.col === col && item.row === row && item.isActive)) return false;
     if (this.enemies.some(item => item.col === col && item.row === row && item.isActive)) return false;
-    return true;
-  }
-
-  _isOpenForEnemy(col, row) {
-    const tile = this._getTile(col, row);
-    if (tile !== ' ') return false;
-    if (this.obstacles.some(item => item.col === col && item.row === row && item.isActive)) return false;
-    if (this.diamonds.some(item => item.col === col && item.row === row && !item.isCollected)) return false;
     return true;
   }
 
@@ -1063,7 +945,7 @@ class LevelManager {
 
   showExitDirection() {
     if (!this.player || !this.currentLevel) return;
-    this._setMessage(`Exit: column ${this.exitGrid.col}, row ${this.exitGrid.row}`);
+    this._setMessage(`出口在第 ${this.exitGrid.col + 1} 列，第 ${this.exitGrid.row + 1} 行`);
   }
 
   getNearbyObstacles(player, range) {
@@ -1130,7 +1012,7 @@ class LevelManager {
     const row = Math.floor((reward.y || 0) / this.tileSize);
     const item = this._makeGridObject(reward.type || 'hammer', col, row, {
       itemType: reward.type || 'hammer',
-      name: reward.name || 'Reward',
+      name: reward.name || '奖励',
       quantity: reward.quantity || 1,
     });
 

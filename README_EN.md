@@ -2,6 +2,12 @@
 
 [中文](README.md) | [Disclaimer](DISCLAIMER.md)
 
+![Original ruins adventure home screen](docs/screenshots/home.png)
+
+![Playable grid puzzle](docs/screenshots/game.png)
+
+Play online at <https://hygge8.github.io/DiamondFrenzy-Web/>.
+
 Diamond Frenzy Web is a browser-playable adventure puzzle game built with HTML5 Canvas and plain JavaScript. It is inspired by the classic mobile game Diamond Rush and focuses on tile-by-tile movement, digging dirt, collecting diamonds, avoiding falling boulders and enemies, using tools, and unlocking the exit after all diamonds are collected.
 
 ## Disclaimer
@@ -26,6 +32,7 @@ Rules:
 - After collecting the hammer, the player can break adjacent dirt or boulders.
 - Snakes patrol corridors. Touching a snake damages the player and returns the player to the start.
 - If health reaches zero, the level fails and can be restarted.
+- Six original levels are included. The final two add keys and gates in a Lava Mine setting.
 
 Progress:
 
@@ -40,6 +47,7 @@ Controls:
 - Select first inventory slot: `1`
 - Pause: `Esc`
 - Touch screens: use the on-screen directional pad and hammer action button
+- Difficulty can be changed in Settings.
 
 ## Docker Deployment
 

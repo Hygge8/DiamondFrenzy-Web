@@ -2,248 +2,147 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>钻石狂潮 - Diamond Frenzy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2526" />
+    <meta name="description" content="钻石狂潮网页版。在六座遗迹中开凿通路、躲避落石、收集钻石，找到出口。支持键盘和触屏。" />
+    <title>钻石狂潮 · 遗迹探险</title>
+    <link rel="icon" href="assets/gem.svg" />
+    <link rel="preload" as="image" href="assets/ruins.png" />
     <link rel="stylesheet" href="css/main.css" />
     <link rel="stylesheet" href="css/game.css" />
     <link rel="stylesheet" href="css/responsive.css" />
   </head>
   <body>
-    <div id="main-menu" class="screen active">
-      <div class="menu-container">
-        <h1 class="game-title">钻石狂潮</h1>
-        <h2 class="game-subtitle">Diamond Rush Inspired Puzzle</h2>
-        <div class="menu-buttons">
-          <button id="start-game" class="menu-btn primary">开始游戏</button>
-          <button id="level-select" class="menu-btn">关卡选择</button>
-          <button id="settings" class="menu-btn">设置</button>
-          <button id="help" class="menu-btn">帮助</button>
-        </div>
-        <div class="game-info">
-          <p>格子冒险解谜：挖土、收集钻石、避开落石和敌人。</p>
-          <p>收齐当前关卡所有钻石后，出口才会开启。</p>
-        </div>
-      </div>
-    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2h3v2h3v2h3v2h3v2h3v4h-3v2h-3v2h-3v2H8v2H5z"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Zm3 2v11l3-1V6Zm6-1v11l3 1V7Zm5 2v11l3-2V6Z"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2h14v3h3v14h-3v3H5v-3H2V5h3zm4 4v2H7v3h3V9h4v2h-3v4h3v-2h3V8h-2V6zm2 10v3h3v-3z"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 1h6v3l2 1 2-2 3 4-2 2v1h3v5h-3l-1 2 2 2-4 3-2-2v3H9v-3l-2-1-2 2-3-4 2-2H1v-5h3V9L2 7l3-4 2 2 2-1Zm0 7v1H8v6h1v1h6v-1h1V9h-1V8z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 3h5v18H5zm9 0h5v18h-5z"/></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 5h3V3h9v2h3v3h2v8h-2v3h-3v2H8v-2H5v-4h4v2h7v-2h2V9h-2V7H9v2h3v3H2V2h3z"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 10h3V7h3V4h3V1h3v6h9v10h-9v6h-3v-3H7v-3H4v-3H1z"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 1h10v3H7zm0 5h10v2h3v3h2v7h-2v2h-3v2H7v-2H4v-2H2v-7h2V8h3zm3 3v7h6v-3h-3V9z"/></symbol>
+    </svg>
 
-    <div id="level-select-screen" class="screen">
-      <div class="level-select-container">
-        <h2>选择关卡</h2>
-        <div class="worlds-container">
-          <button class="world" data-world="all">
-            <h3>全部</h3>
-            <p>All Levels</p>
-            <div class="world-info">
-              <span>4 个关卡</span>
-              <span>完整列表</span>
-            </div>
-          </button>
-          <button class="world" data-world="angkor_wat">
-            <h3>吴哥窟</h3>
-            <p>Angkor Wat</p>
-            <div class="world-info">
-              <span>2 个关卡</span>
-              <span>遗迹入门</span>
-            </div>
-          </button>
-          <button class="world" data-world="bavaria">
-            <h3>巴伐利亚</h3>
-            <p>Bavaria</p>
-            <div class="world-info">
-              <span>1 个关卡</span>
-              <span>地牢机关</span>
-            </div>
-          </button>
-          <button class="world" data-world="tibet">
-            <h3>西藏雪洞</h3>
-            <p>Tibet</p>
-            <div class="world-info">
-              <span>1 个关卡</span>
-              <span>雪洞路线</span>
-            </div>
-          </button>
+    <main id="main-menu" class="screen active">
+      <div class="menu">
+        <div class="crest"><img src="assets/gem.svg" alt="" /></div>
+        <h1>钻石狂潮</h1>
+        <p class="subtitle">遗 迹 探 险</p>
+        <div class="menu-actions">
+          <button id="start-game" class="menu-btn primary"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span id="start-label">开始游戏</span></button>
+          <button id="level-select" class="menu-btn"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>关卡选择</button>
+          <div class="minor-actions">
+            <button id="help"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>玩法</button>
+            <button id="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg>设置</button>
+          </div>
         </div>
-        <div id="level-list" class="level-list" aria-live="polite"></div>
-        <button id="back-to-menu" class="menu-btn">返回</button>
+        <p id="save-note" hidden></p>
       </div>
-    </div>
+    </main>
 
-    <div id="settings-screen" class="screen">
-      <div class="settings-container">
-        <h2>游戏设置</h2>
-        <div class="setting-group">
-          <label for="music-volume">音乐音量</label>
-          <input type="range" id="music-volume" min="0" max="100" value="50" />
-          <span id="music-volume-value">50%</span>
-        </div>
-        <div class="setting-group">
-          <label for="sfx-volume">音效音量</label>
-          <input type="range" id="sfx-volume" min="0" max="100" value="70" />
-          <span id="sfx-volume-value">70%</span>
-        </div>
-        <div class="setting-group">
-          <label for="difficulty">难度等级</label>
+    <section id="level-select-screen" class="screen">
+      <div class="panel level-panel">
+        <header><button class="back" id="back-to-menu"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>返回</button><h2>选择关卡</h2><span id="progress-count"></span></header>
+        <nav id="worlds" aria-label="按区域筛选"></nav>
+        <div id="level-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="settings-screen" class="screen">
+      <div class="panel">
+        <header><button class="back" id="back-to-menu-settings"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>返回</button><h2>游戏设置</h2></header>
+        <label for="sfx-volume">音效音量 <output id="sfx-volume-value" for="sfx-volume">70%</output></label>
+        <input type="range" id="sfx-volume" min="0" max="100" value="70" />
+        <label for="difficulty">生命数量
           <select id="difficulty">
-            <option value="easy">简单</option>
-            <option value="normal" selected>普通</option>
-            <option value="hard">困难</option>
+            <option value="easy">轻松 · 5 颗心</option>
+            <option value="normal" selected>普通 · 3 颗心</option>
+            <option value="hard">挑战 · 1 颗心</option>
           </select>
-        </div>
-        <button id="back-to-menu-settings" class="menu-btn">返回</button>
+        </label>
+        <label for="touch-mode">屏幕按键
+          <select id="touch-mode">
+            <option value="auto">自动显示</option>
+            <option value="on">始终显示</option>
+            <option value="off">隐藏</option>
+          </select>
+        </label>
+        <p class="note">设置和成绩保存在当前浏览器中。继续游戏会从该关起点出发。</p>
       </div>
-    </div>
+    </section>
 
-    <div id="help-screen" class="screen">
-      <div class="help-container">
-        <h2>游戏帮助</h2>
-        <div class="help-content">
-          <h3>目标</h3>
-          <p>控制探险家在遗迹格子地图中移动，挖开泥土，收集全部钻石，然后抵达出口。</p>
-
-          <h3>操作</h3>
-          <div class="controls-info">
-            <div class="control-item"><span class="key">WASD</span> 或 <span class="key">方向键</span> - 按格移动</div>
-            <div class="control-item"><span class="key">Space</span> - 使用当前道具</div>
-            <div class="control-item"><span class="key">1</span> - 选择第一个背包格</div>
-            <div class="control-item"><span class="key">Esc</span> - 暂停游戏</div>
-          </div>
-
-          <h3>机关</h3>
-          <div class="items-info">
-            <div class="item-item"><strong>泥土</strong> - 走进去会自动挖开，并增加少量分数。</div>
-            <div class="item-item"><strong>钻石</strong> - 全部收齐后出口开启。</div>
-            <div class="item-item"><strong>巨石</strong> - 可以横向推动；下方空了会掉落并造成伤害。</div>
-            <div class="item-item"><strong>锤子</strong> - 拿到后可敲碎面前的泥土或巨石。</div>
-            <div class="item-item"><strong>蛇</strong> - 在走廊中巡逻，碰到会受伤并回到起点。</div>
-          </div>
-        </div>
-        <button id="back-to-menu-help" class="menu-btn">返回</button>
+    <section id="help-screen" class="screen">
+      <div class="panel">
+        <header><button class="back" id="back-to-menu-help"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>返回</button><h2>探险手册</h2></header>
+        <p>在倒计时结束前收齐所有钻石，走进发光的出口。</p>
+        <ul class="guide">
+          <li><canvas width="64" height="64" data-icon="player" style="width:32px" aria-hidden="true"></canvas>用方向键或 W A S D 移动，走过泥土即可挖开。手机上长按方向键能连续移动。</li>
+          <li><canvas width="64" height="64" data-icon="boulder" style="width:32px" aria-hidden="true"></canvas>巨石可以横向推到空地。挖开它下方的泥土后，记得及时躲开。</li>
+          <li><canvas width="64" height="64" data-icon="hammer" style="width:32px" aria-hidden="true"></canvas>拾取锤子后，面向巨石或泥土，按空格键或点按锤子敲碎它。</li>
+          <li><canvas width="64" height="64" data-icon="snake" style="width:32px" aria-hidden="true"></canvas>碰到蛇或被落石砸中会失去一颗心，回到起点。已收集的钻石仍然保留。</li>
+          <li><canvas width="64" height="64" data-icon="key" style="width:32px" aria-hidden="true"></canvas>矿井里每把钥匙能开一扇闸门。走向闸门即可开锁。</li>
+        </ul>
+        <p class="note">按 Esc 或点暂停键可暂停、重开或返回主菜单。</p>
       </div>
-    </div>
+    </section>
 
-    <div id="game-screen" class="screen">
-      <canvas id="game-canvas" width="960" height="720" tabindex="0" aria-label="Diamond Frenzy game board"></canvas>
-
-      <div id="game-hud" class="hud">
-        <div class="hud-top">
-          <div class="hud-item">
-            <span class="hud-label">生命</span>
-            <div class="health-bar">
-              <div class="health-fill" id="health-fill"></div>
-            </div>
-            <span class="hud-value" id="health-text">3</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-label">得分</span>
-            <span class="hud-value" id="score-text">0</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-label">钻石</span>
-            <span class="hud-value" id="diamonds-text">0/0</span>
-          </div>
-          <div class="hud-item">
-            <span class="hud-label">钥匙</span>
-            <span class="hud-value" id="keys-text">0</span>
-          </div>
+    <section id="game-screen" class="screen">
+      <div id="game-hud">
+        <div class="topbar">
+          <span id="level-number"></span><strong id="level-name"></strong>
+          <button id="restart-btn" aria-label="重开" title="重开"><svg class="icon" aria-hidden="true"><use href="#i-retry"/></svg></button>
+          <button id="pause-btn" aria-label="暂停" title="暂停"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
         </div>
-
-        <div class="hud-bottom">
-          <div class="compass-container">
-            <canvas id="compass-canvas" width="60" height="60"></canvas>
-          </div>
-
-          <div class="player-status">
-            <div class="player-avatar">
-              <div class="player-sprite" id="player-sprite"></div>
-            </div>
-            <div class="energy-bar">
-              <div class="energy-fill" id="energy-fill"></div>
-            </div>
-          </div>
-
-          <div class="inventory">
-            <div class="inventory-slots" id="inventory-slots"></div>
-          </div>
-
-          <div class="game-controls">
-            <button id="pause-btn" class="control-btn">暂停</button>
-            <button id="restart-btn" class="control-btn">重开</button>
-          </div>
+        <div class="hud">
+          <span id="hearts" role="img"></span>
+          <span aria-label="钻石"><canvas width="64" height="64" data-icon="diamond" style="width:32px" aria-hidden="true"></canvas><b id="diamonds-text"></b></span>
+          <span aria-label="钥匙"><canvas width="64" height="64" data-icon="key" style="width:28px" aria-hidden="true"></canvas><b id="keys-text"></b></span>
+          <span class="score">得分 <b id="score-text"></b></span>
+          <span class="time" aria-label="剩余时间"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><b id="time-text"></b></span>
+        </div>
+        <canvas id="game-canvas" width="960" height="720" tabindex="0" aria-label="游戏地图"></canvas>
+        <div class="hint-bar">
+          <button id="tool-btn" aria-label="使用锤子"><canvas width="64" height="64" data-icon="hammer" style="width:32px" aria-hidden="true"></canvas><span id="tool-text"></span></button>
+          <span id="level-hint" role="status"></span>
         </div>
       </div>
-
-      <div id="mobile-controls" class="mobile-controls" aria-label="移动端控制">
+      <div id="mobile-controls" aria-label="屏幕按键">
         <div class="dpad">
-          <button class="dpad-btn up" data-move="0,-1" aria-label="上">↑</button>
-          <button class="dpad-btn left" data-move="-1,0" aria-label="左">←</button>
-          <button class="dpad-btn right" data-move="1,0" aria-label="右">→</button>
-          <button class="dpad-btn down" data-move="0,1" aria-label="下">↓</button>
+          <button class="up" data-move="0,-1" aria-label="上">▲</button>
+          <button class="left" data-move="-1,0" aria-label="左">◀</button>
+          <button class="right" data-move="1,0" aria-label="右">▶</button>
+          <button class="down" data-move="0,1" aria-label="下">▼</button>
         </div>
-        <div class="action-buttons">
-          <button id="mobile-action" class="action-btn" aria-label="使用道具">H</button>
-        </div>
+        <button id="mobile-action" aria-label="挥锤"><canvas width="64" height="64" data-icon="hammer" style="width:50px" aria-hidden="true"></canvas></button>
       </div>
-    </div>
+    </section>
 
-    <div id="pause-menu" class="overlay">
-      <div class="pause-content">
-        <h2>游戏暂停</h2>
-        <div class="pause-buttons">
-          <button id="resume-game" class="menu-btn primary">继续游戏</button>
-          <button id="restart-level" class="menu-btn">重新开始</button>
-          <button id="back-to-main-menu" class="menu-btn">主菜单</button>
-        </div>
+    <dialog id="pause-menu">
+      <h2>游戏暂停</h2>
+      <button id="resume-game" class="menu-btn primary">继续游戏</button>
+      <button id="restart-level" class="menu-btn">重新开始</button>
+      <button id="back-to-main-menu" class="menu-btn">主菜单</button>
+    </dialog>
+    <dialog id="level-complete">
+      <canvas width="64" height="64" data-icon="openExit" style="width:68px" aria-hidden="true"></canvas>
+      <h2 id="complete-title">关卡完成</h2>
+      <div class="stats">
+        <span>得分<b id="final-score"></b></span>
+        <span>钻石<b id="final-diamonds"></b></span>
+        <span>用时<b id="final-time"></b></span>
       </div>
-    </div>
-
-    <div id="level-complete" class="overlay">
-      <div class="complete-content">
-        <h2>关卡完成</h2>
-        <div class="level-stats">
-          <div class="stat-item">
-            <span class="stat-label">得分</span>
-            <span class="stat-value" id="final-score">0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">收集钻石</span>
-            <span class="stat-value" id="final-diamonds">0/0</span>
-          </div>
-          <div class="stat-item">
-            <span class="stat-label">用时</span>
-            <span class="stat-value" id="final-time">00:00</span>
-          </div>
-        </div>
-        <div class="complete-buttons">
-          <button id="next-level" class="menu-btn primary">下一关</button>
-          <button id="replay-level" class="menu-btn">重玩</button>
-          <button id="back-to-level-select" class="menu-btn">关卡选择</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="game-over" class="overlay">
-      <div class="game-over-content">
-        <h2>游戏结束</h2>
-        <p>生命值耗尽。</p>
-        <div class="game-over-buttons">
-          <button id="retry-game" class="menu-btn primary">重新开始</button>
-          <button id="back-to-main-menu-gameover" class="menu-btn">主菜单</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="loading-screen" class="screen">
-      <div class="loading-content">
-        <div class="loading-spinner"></div>
-        <p>正在加载游戏...</p>
-        <div class="loading-progress">
-          <div class="progress-bar">
-            <div class="progress-fill" id="loading-progress"></div>
-          </div>
-          <span id="loading-text">0%</span>
-        </div>
-      </div>
-    </div>
+      <button id="next-level" class="menu-btn primary">下一关</button>
+      <button id="replay-level" class="menu-btn">重玩</button>
+      <button id="back-to-level-select" class="menu-btn">关卡选择</button>
+    </dialog>
+    <dialog id="game-over">
+      <h2>探险中断</h2>
+      <p id="fail-reason"></p>
+      <button id="retry-game" class="menu-btn primary">重新开始</button>
+      <button id="back-to-main-menu-gameover" class="menu-btn">主菜单</button>
+    </dialog>
+    <div id="notice" role="alert" hidden></div>
 
     <script src="js/utils/MathUtils.js"></script>
     <script src="js/utils/StringUtils.js"></script>
@@ -251,7 +150,7 @@
 
     <script src="js/engine/AssetManager.js"></script>
     <script src="js/engine/AudioManager.js"></script>
-    <script src="js/engine/InputManager.js?v=20260703-camera"></script>
+    <script src="js/engine/InputManager.js"></script>
     <script src="js/engine/SceneManager.js"></script>
 
     <script src="js/entities/Entity.js"></script>
@@ -269,6 +168,7 @@
 
     <script src="js/entities/items/Compass.js"></script>
 
+    <script src="js/systems/TileArt.js"></script>
     <script src="js/systems/LevelManager.js"></script>
     <script src="js/systems/EnemyManager.js"></script>
 
@@ -279,6 +179,6 @@
     <script src="js/scenes/HelpScene.js"></script>
 
     <script src="js/engine/GameEngine.js"></script>
-    <script src="js/main.js?v=20260703-progress"></script>
+    <script src="js/main.js"></script>
   </body>
 </html>

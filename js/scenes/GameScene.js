@@ -9,8 +9,12 @@ class GameScene extends Scene {
   }
 
   async init(data = {}) {
-    const levelIndex = Number.isInteger(data?.levelIndex) ? data.levelIndex : 0;
-    await this.gameEngine.levelManager.loadLevel(levelIndex);
+    const level = this.gameEngine.levelManager;
+    const levelIndex = data?.levelIndex ?? level.currentLevelIndex;
+    if (!Number.isInteger(levelIndex) || !(await level.loadLevel(levelIndex))) {
+      throw new Error(`无法加载关卡，索引为 ${levelIndex}`);
+    }
+    await super.init(data);
   }
 
   update(deltaTime) {}

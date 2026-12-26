@@ -2,6 +2,14 @@
 
 [中文](README.md) | [English](README_EN.md) | [免责声明 / Disclaimer](DISCLAIMER.md)
 
+## 先看一眼
+
+![遗迹探险主菜单](docs/screenshots/home.png)
+
+![吴哥窟关卡实机画面](docs/screenshots/game.png)
+
+打开 [在线试玩版](https://hygge8.github.io/DiamondFrenzy-Web/) 即可直接在浏览器体验。仓库启用 GitHub Pages 后，main 分支每次更新会自动测试并发布。
+
 ## 中文说明
 
 Diamond Frenzy Web 是一个基于 HTML5 Canvas 和原生 JavaScript 制作的网页冒险解谜小游戏。项目玩法受到经典手机游戏 Diamond Rush 的启发，重点还原按格移动、挖土、收集钻石、躲避落石和敌人、使用工具、收齐钻石后开启出口等核心体验。
@@ -28,6 +36,7 @@ Diamond Frenzy Web 是一个基于 HTML5 Canvas 和原生 JavaScript 制作的�
 - 拿到锤子后，可以敲碎面前的泥土或巨石。
 - 蛇会在走廊中巡逻，碰到蛇会受伤并回到起点。
 - 生命耗尽后关卡失败，可以重新开始。
+- 共有六个原创关卡，最后两关位于熔岩矿井。矿井中的钥匙可以打开对应闸门。
 
 操作方式：
 
@@ -36,6 +45,7 @@ Diamond Frenzy Web 是一个基于 HTML5 Canvas 和原生 JavaScript 制作的�
 - 选择第一个背包格：`1`
 - 暂停：`Esc`
 - 触屏设备：使用屏幕上的方向键和锤子按钮
+- 设置中可以选择轻松、普通或挑战难度
 
 ### 本地运行
 
@@ -111,6 +121,15 @@ npm test
 - `Player` 生命值和钻石收集
 - `Enemy` 基类行为
 - 网格关卡加载、指定关卡加载、挖土、收集钻石、锤子使用、出口锁定/解锁规则
+- 六关逐格通关、钥匙闸门、暂停计时、落石伤害和键盘短按回归
+
+### GitHub Pages
+
+这是纯静态网页，可以直接使用 GitHub Pages 部署。仓库中的 .github/workflows/pages.yml 会在 main 分支提交后运行测试，再发布 index.html、css/、js/ 和 assets/。
+
+默认地址是：
+
+https://hygge8.github.io/DiamondFrenzy-Web/
 
 ## English
 
@@ -138,6 +157,7 @@ Rules:
 - After collecting the hammer, the player can break adjacent dirt or boulders.
 - Snakes patrol corridors. Touching a snake damages the player and returns the player to the start.
 - If health reaches zero, the level fails and can be restarted.
+- The project includes six original levels. The final two take place in the Lava Mine and add keys and gates.
 
 Controls:
 
@@ -146,6 +166,7 @@ Controls:
 - Select first inventory slot: `1`
 - Pause: `Esc`
 - Touch screens: use the on-screen directional pad and hammer action button
+- Difficulty can be changed in Settings.
 
 ### Run Locally
 
@@ -221,6 +242,15 @@ Current automated coverage checks:
 - `Player` health and diamond collection behavior
 - `Enemy` base class behavior
 - Grid level loading, selected-level loading, dirt digging, diamond collection, hammer use, and locked-exit rules
+- Full routes for all six levels, key and gate behavior, pause timing, boulder damage, and keyboard tap regression
+
+### GitHub Pages
+
+This repository includes .github/workflows/pages.yml. Every push to main runs the test suite and publishes the static site to GitHub Pages.
+
+Play online:
+
+https://hygge8.github.io/DiamondFrenzy-Web/
 
 ## Tech Stack / 技术栈
 
