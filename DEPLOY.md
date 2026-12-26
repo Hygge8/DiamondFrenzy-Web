@@ -84,14 +84,14 @@ npm start
 
 ## GitHub Pages
 
-This project is a static site and can also be served by GitHub Pages.
+This project is a static site and is published by the GitHub Actions workflow in .github/workflows/pages.yml.
 
 1. Push the repository to GitHub.
 2. Open repository `Settings`.
 3. Go to `Pages`.
-4. Select `Deploy from a branch`.
-5. Select branch `main` and folder `/ (root)`.
-6. Save and wait for GitHub Pages to publish.
+4. Select GitHub Actions as the publishing source.
+5. Keep the workflow file on the main branch.
+6. Push a commit and wait for the Pages workflow to finish.
 
 Expected URL:
 
