@@ -1,113 +1,50 @@
-# AI Coding Agent Instructions
+# Diamond Frenzy Web 协作说明
 
-## Project Overview
+## 项目定位
 
-Frontend project with **GrowingIO SDK v4** integration and testing capabilities. Key components:
-- `测试.html` - Main test page with SDK integration
-- `js/gio-config.js` - SDK initialization and configuration
-- `js/test.js` - Test helper class for SDK functionality testing
-- `css/style.css` - Styling for test interface
-- `test/` - Test directory (reserved for future automated tests)
+这是一个使用 HTML5 Canvas、CSS 和原生 JavaScript 编写的复古网格冒险解谜网页游戏。项目参考公开玩法思路独立实现，不包含原版游戏的 JAR、源码、地图、图片、音频或角色素材。
 
-## Architecture & Code Organization
+## 目录约定
 
-### Directory Structure
-```
-.
-├── .github/
-│   └── copilot-instructions.md     # This file
-├── js/
-│   ├── gio-config.js               # GrowingIO SDK initialization
-│   └── test.js                     # Test helper and event tracking
-├── css/
-│   └── style.css                   # UI styling
-├── test/                           # Future automated tests
-└── 测试.html                        # Main test HTML page
-```
+- index.html 负责页面结构、菜单、游戏画布、触屏控制和结算对话框
+- css/ 负责首页、游戏界面和响应式布局
+- js/main.js 负责页面事件、场景切换、进度存档和界面同步
+- js/engine/ 负责游戏循环、输入、资源、音频和场景管理
+- js/systems/LevelManager.js 负责网格地图、移动、钻石、巨石、敌人、钥匙、闸门和计时
+- js/systems/TileArt.js 负责原创像素风地块和实体绘制
+- js/entities/ 负责玩家、敌人、钻石和道具实体
+- tests/ 负责 Jest 与 jsdom 测试
+- .github/workflows/pages.yml 负责测试并发布 GitHub Pages
 
-### Code Organization Principles
-- **Separation of Concerns**: Configuration, testing logic, and styling are separate files
-- **SDK Configuration**: `gio-config.js` handles all GrowingIO initialization settings
-- **Test Helper Class**: `GIOTestHelper` in `test.js` encapsulates SDK testing functionality
-- **No Build System**: Currently uses vanilla HTML/CSS/JS with CDN-hosted SDK
+## 本地验证
 
-## Development Workflows
+修改 JavaScript 后至少运行：
 
-### Testing the SDK Integration
+    npm test -- --runInBand
 
-1. **Open the test page**: Open `测试.html` in a browser (locally or via HTTP server)
-2. **Check SDK Status**: Page displays whether SDK loaded successfully
-3. **Run Tests**:
-   - **发送自定义事件** - Sends a test event with action, timestamp, and random value
-   - **设置用户信息** - Sets user data (userId, name, email, signup_time, vip attributes)
-   - **清除用户信息** - Clears all user data from current session
+修改浏览器入口后还应使用本地 HTTP 服务打开页面，验证主菜单、开始游戏、关卡选择、暂停、重开和移动端按钮。不要直接双击 index.html。
 
-### Key Implementation Details
+Docker 验证：
 
-**SDK Initialization Flow** (`gio-config.js`):
-- Calls `window.gio('init', {...})` with projectId and configuration
-- Sets `debug: true` for development logging
-- Enables `autotrack: true` for automatic page tracking
-- Remember to replace `YOUR_PROJECT_ID` with actual project ID
+    docker compose config --quiet
+    docker compose up -d --build
+    docker compose ps
 
-**Event Tracking Pattern** (`test.js`):
-```javascript
-window.gio('track', eventName, eventProperties);
-```
-- Track custom events with arbitrary properties
-- All events logged to in-page log display for visibility
+## 实现约定
 
-**User Management Pattern**:
-```javascript
-window.gio('setUser', { userId: '...', attributes: {...} });
-window.gio('clearUser');
-```
+- 保持场景、引擎、系统、实体之间的职责边界
+- 新增关卡时保持已有关卡下标稳定，补充逐格通关测试
+- 输入处理要同时覆盖键盘短按、长按、触屏和暂停状态
+- 存档只保存于浏览器 localStorage，不在仓库中写入用户数据
+- 新增绘制内容优先放入 TileArt.js，不把素材依赖写成远程运行时请求
+- 游戏内提示和新增注释使用中文
+- 不提交密钥、构建缓存、node_modules、测试截图临时文件或原版受版权保护的资源
+- 修改部署文件后检查 GitHub Pages 工作流和 Docker 镜像都能构建
 
-### Common Development Tasks
+## 提交前清单
 
-- **Change SDK settings**: Edit `js/gio-config.js` and reload page
-- **Add new test button**: Update `测试.html`, bind listener in `GIOTestHelper.bindEventListeners()`
-- **Modify styling**: Edit `css/style.css`
-- **Debug SDK issues**: Enable browser console, check for SDK load errors
-
-## Key Conventions & Patterns
-
-### GrowingIO SDK v4 Patterns in This Project
-
-1. **SDK Detection**: Always check if `typeof window.gio === 'function'` before calling SDK methods
-2. **Error Handling**: Wrap SDK calls in try-catch to handle load failures gracefully
-3. **Logging Pattern**: Use `GIOTestHelper.addLog()` to maintain visible event history with timestamps
-4. **Async Event Flow**: SDK calls are typically async; use callbacks if SDK supports them (check v4 docs)
-
-### HTML Structure Conventions
-
-- Use semantic HTML5 elements
-- ID-based element selection for JS interactivity (`id="btn-track-event"`, `id="sdk-status"`)
-- Status indicators with class-based styling (`status-success`, `status-error`)
-
-## Integration Points & Dependencies
-
-### External Dependencies
-
-- **GrowingIO SDK v4**: Loaded from CDN (`https://cdnjs.cloudflare.com/ajax/libs/gio-web-sdk/4.1.26/gio.js`)
-  - Provides `window.gio()` function for tracking and user management
-  - Requires `projectId` configuration in `gio-config.js`
-  - Reference: http://help-center.growingio.com/@sdk-v4/docs/webjs/integrate.html
-
-### Integration Flow
-
-1. SDK loads from CDN before other scripts
-2. `gio-config.js` runs `window.gio('init', {...})` immediately after SDK loads
-3. `test.js` uses initialized SDK through `window.gio()` global
-4. All SDK calls are wrapped with existence checks for robustness
-
-## File Structure Reference
-
-```
-.
-├── .github/
-│   └── copilot-instructions.md
-├── test/                       # Future test files
-├── 测试.html                    # Main HTML file
-└── .DS_Store
-```
+- 测试通过
+- 浏览器控制台没有错误
+- README、免责声明和变更日志与功能同步
+- git diff --check 通过
+- 需要时补充测试和截图

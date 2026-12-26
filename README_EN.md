@@ -1,5 +1,9 @@
 # Diamond Frenzy Web
 
+[![GitHub Pages](https://github.com/Hygge8/DiamondFrenzy-Web/actions/workflows/pages.yml/badge.svg)](https://github.com/Hygge8/DiamondFrenzy-Web/actions/workflows/pages.yml)
+[![License](https://img.shields.io/badge/license-MIT-f3c968.svg)](LICENSE)
+[![Play online](https://img.shields.io/badge/play-online-15605d.svg)](https://hygge8.github.io/DiamondFrenzy-Web/)
+
 [中文](README.md) | [Disclaimer](DISCLAIMER.md)
 
 ![Original ruins adventure home screen](docs/screenshots/home.png)
@@ -7,6 +11,8 @@
 ![Playable grid puzzle](docs/screenshots/game.png)
 
 Play online at <https://hygge8.github.io/DiamondFrenzy-Web/>.
+
+See [architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md), and [security](SECURITY.md) for project maintenance.
 
 Diamond Frenzy Web is a browser-playable adventure puzzle game built with HTML5 Canvas and plain JavaScript. It is inspired by the classic mobile game Diamond Rush and focuses on tile-by-tile movement, digging dirt, collecting diamonds, avoiding falling boulders and enemies, using tools, and unlocking the exit after all diamonds are collected.
 

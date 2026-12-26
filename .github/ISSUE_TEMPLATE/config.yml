@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 在线试玩
+    url: https://hygge8.github.io/DiamondFrenzy-Web/
+    about: 先在浏览器体验当前版本，再提交可复现的问题
+  - name: 部署说明
+    url: https://github.com/Hygge8/DiamondFrenzy-Web/blob/main/DEPLOY.md
+    about: 查看 Docker 和 GitHub Pages 部署步骤

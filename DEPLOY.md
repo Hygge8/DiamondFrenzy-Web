@@ -96,7 +96,7 @@ This project is a static site and is published by the GitHub Actions workflow in
 Expected URL:
 
 ```text
-https://<username>.github.io/DiamondFrenzy-Web/
+https://hygge8.github.io/DiamondFrenzy-Web/
 ```
 
 ## Troubleshooting / 故障排查

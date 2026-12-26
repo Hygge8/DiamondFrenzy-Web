@@ -1,5 +1,9 @@
 # Diamond Frenzy Web / 钻石狂潮网页版
 
+[![GitHub Pages](https://github.com/Hygge8/DiamondFrenzy-Web/actions/workflows/pages.yml/badge.svg)](https://github.com/Hygge8/DiamondFrenzy-Web/actions/workflows/pages.yml)
+[![许可证](https://img.shields.io/badge/license-MIT-f3c968.svg)](LICENSE)
+[![在线试玩](https://img.shields.io/badge/play-online-15605d.svg)](https://hygge8.github.io/DiamondFrenzy-Web/)
+
 [中文](README.md) | [English](README_EN.md) | [免责声明 / Disclaimer](DISCLAIMER.md)
 
 ## 先看一眼
@@ -253,6 +257,10 @@ Play online:
 https://hygge8.github.io/DiamondFrenzy-Web/
 
 ## Tech Stack / 技术栈
+
+- [项目结构与维护说明](docs/ARCHITECTURE.md)
+- [贡献指南](CONTRIBUTING.md)
+- [安全说明](SECURITY.md)
 
 - HTML5 Canvas
 - CSS

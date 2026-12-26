@@ -2,6 +2,8 @@ name: 测试并发布游戏
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +16,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
         with:
@@ -24,6 +27,13 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm test -- --runInBand
+      - name: 检查仓库文件
+        run: |
+          test -f index.html
+          test -f assets/ruins.png
+          test -f js/main.js
+          test -f js/systems/TileArt.js
+          git diff --check
       - name: 只打包网页运行所需的文件
         run: |
           mkdir _site
