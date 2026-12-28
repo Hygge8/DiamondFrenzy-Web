@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const root=path.resolve(__dirname,'../../douyin');
 let frame, clock=0, contexts=[], store=new Map(), events={}, calls=[];
+const compact=process.env.DF_COMPACT==='1';
 const visual=process.env.DF_VISUAL; const fs=require('node:fs');
 if(visual && process.env.DF_CJK_FONT) require('@napi-rs/canvas').GlobalFonts.registerFromPath(process.env.DF_CJK_FONT,'PreviewCJK');
 global.GameGlobal={};
@@ -15,7 +16,7 @@ function createCanvas(){
   canv.getContext=()=>c;contexts.push(c);return canv;
 }
 global.tt={
-  getSystemInfoSync:()=>({windowWidth:360,windowHeight:800,pixelRatio:2,safeArea:{top:30,bottom:770}}),
+  getSystemInfoSync:()=>({windowWidth:360,windowHeight:compact?600:800,pixelRatio:2,safeArea:compact?{top:56,bottom:566}:{top:30,bottom:770}}),
   createCanvas,getStorageSync:k=>store.get(k),setStorageSync:(k,v)=>store.set(k,JSON.parse(JSON.stringify(v))),checkScene:o=>o.success({isExist:true}),navigateToScene:o=>{assert.equal(o.scene,'sidebar');o.success?.({});},
 };
 for(const name of ['TouchStart','TouchMove','TouchEnd','TouchCancel','Hide','Show'])tt['on'+name]=cb=>events[name]=cb;
@@ -27,7 +28,9 @@ function tapLabel(s,hold=false){const match=calls.find(x=>x.s===s);assert.ok(mat
 const tick=()=>new Promise(r=>setImmediate(r));
 function snap(n){if(visual){fs.mkdirSync(visual,{recursive:true});fs.writeFileSync(path.join(visual,n+'.png'),contexts[0].canvas.toBuffer('image/png'));}}
 async function main(){
- assert.ok(draw().includes('开始游戏'));snap('home');assert.ok(contexts.length>=3);tapLabel('侧边栏回访纪念章');draw();tapLabel('前往侧边栏');events.Show({launch_from:'homepage',location:'sidebar_card'});draw();tapLabel('领取纪念章');assert.ok(draw().includes('纪念章已领取'));assert.equal(store.get('diamond_frenzy_douyin_v1_sidebar_badge'),true);tapLabel('‹ 返回');draw();
+ assert.ok(draw().includes('开始游戏'));
+ const tag=calls.find(t=>t.s==='原创六关 · 格子冒险');const start=calls.find(t=>t.s==='开始游戏');
+ assert(tag.y+7<=start.y-23-8,'home tagline overlaps button');snap('home');assert.ok(contexts.length>=3);tapLabel('侧边栏回访纪念章');draw();tapLabel('前往侧边栏');events.Show({launch_from:'homepage',location:'sidebar_card'});draw();tapLabel('领取纪念章');assert.ok(draw().includes('纪念章已领取'));assert.equal(store.get('diamond_frenzy_douyin_v1_sidebar_badge'),true);tapLabel('‹ 返回');draw();
  tapLabel('游戏设置');assert.ok(draw().includes('轻松 · 5心'));tapLabel('轻松 · 5心');draw();assert.equal(store.get('diamond_frenzy_douyin_v1_setting_difficulty'),'easy');
  tapLabel('音效：开启');draw();assert.equal(store.get('diamond_frenzy_douyin_v1_sound'),false);
  tapLabel('‹ 返回');draw();tapLabel('关卡选择');const cards=draw();snap('levels');assert.equal(cards.filter(x=>x.includes('颗钻石')).length,6);

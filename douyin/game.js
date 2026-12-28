@@ -116,12 +116,15 @@ function base(){rect(0,0,W,H,'#0b2228');rect(0,0,W,top-8,'#102c30');}
 function heading(title){button('‹ 返回',margin,top,72,38,home,{size:14});txt(title,W/2+27,top+19,20,'#f7d896','center');}
 function timeStr(ms){const n=Math.max(0,Math.ceil(ms/1000));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function renderHome(){
-  const y=top+48;
-  GameGlobal.TileArt.icon(ctx,'diamond',W/2-46,y,92);
-  txt('钻石狂潮',W/2,y+127,32,'#f7d896','center');
-  txt('遗 迹 探 险',W/2,y+164,18,'#8be4de','center');
-  txt('原创六关 · 格子冒险',W/2,y+195,14,'#9cbebd','center');
-  const sy=Math.min(y+225,H-bottom-(sidebarSupported?238:188)); 
+  // Reserve the entire button stack and footer first; the hero scales into
+  // the remaining space, including short screens with tall safe areas.
+  const sy=Math.min(top+273,H-bottom-(sidebarSupported?238:188));
+  const titleY=sy-85, gemBottom=titleY-24;
+  const gemSize=Math.max(32,Math.min(92,gemBottom-top-8));
+  GameGlobal.TileArt.icon(ctx,'diamond',W/2-gemSize/2,gemBottom-gemSize,gemSize);
+  txt('钻石狂潮',W/2,titleY,32,'#f7d896','center');
+  txt('遗 迹 探 险',W/2,sy-50,18,'#8be4de','center');
+  txt('原创六关 · 格子冒险',W/2,sy-21,14,'#9cbebd','center');
   centerButton(progress.lastLevelIndex?'继续探险':'开始游戏',sy,()=>play(progress.lastLevelIndex),true);
   centerButton('关卡选择',sy+55,()=>nav('levels'));
   button('探险手册',margin,sy+110,(W-40)/2,42,()=>nav('help'));
