@@ -1,0 +1,33 @@
+# 抖音原生小游戏移植（测试版 0.1.0）
+
+保留 `main` 网页产品。独立目录 `douyin/` 是抖音小游戏项目（不是 H5 WebView）；原版声明与授权范围保留，本版仅供非商业测试，不含内购、广告、账号登录、联网、第三方素材或真实货币奖励。
+
+## 导入与运行
+1. 在 [抖音开放平台](https://developer.open-douyin.com/) 登录开发者账号，创建普通小游戏或使用已取得的测试号。
+2. 下载 [抖音开发者工具](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/dev-tools/developer-instrument-update-and-download)（官方当前 Windows/Mac 安装包）。导入现有项目；类型为「小游戏」，项目目录选择本仓库的 `douyin/`，AppID 选择你自己的小游戏/测试号。工程内故意不填假 AppID。
+3. 编译，检查启动、六关选择、方向键短按/长按/取消、变更难度、挥锤、暂停/后台、存档、音效，并用侧边栏场景 021036 核验复访纪念章（非现金，仅本地保存）。真机扫码验证 Android 和 iOS，留意各宿主安全区、触摸坐标、离屏 Canvas、音频兼容性。
+4. 测试无误且持有真实主体资质与 AppID 后，在开发者工具上传版本 0.1.0（若已有版本，遵循后台版本号要求），在后台版本管理核验测试版本，完成资质与备案、平台自审、审核，再由开发者发布。没有真实 AppID、资质、官方测试或审核通过记录时不能声称已上线。
+
+## 验收
+```sh
+npm ci --ignore-scripts
+npm test -- --runInBand
+node tests/douyin/native-smoke.cjs
+```
+移植版使用原仓库六关、角色、规则、原创像素绘画和原合成碰撞音效参数。重新生成核心：`python3 tools/build-douyin-core.py`。原网页测试与原生模拟测试均独立运行。Node 模拟不替代官方 IDE/真机；真实宿主、发布审核未验证。
+
+## 资质与发布材料
+- 工作名称：钻石狂潮 · 遗迹探险（最终需按真实软著登记名称和平台名称审核确定）。
+- 介绍：在六座迷宫遗迹中挖开泥土、横推巨石、收集钻石，避开蛇和落石，打开出口。后两关加入钥匙和闸门。
+- 类型：休闲解谜/冒险（具体分类由后台可选项确认）。
+- 本地存储仅记录难度、音效、最后关卡、成绩、复访纪念章；不收集用户信息、不联网，不提供现金奖品。
+- 游戏资质、软著、授权、作品备案、ICP核准及防沉迷适用情况须由主体按官方要求如实提交，不填造手续。
+- 现有 [免责声明](../DISCLAIMER.md) 非商业用途，本版不接广告、内购；如计划商业运营，应先核实著作权、作品名称、原创美术及授权范围，并按现行平台准入要求办理，不直接使用参考作品的素材。
+
+官方文档：
+- [开发指南](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/dev-guide/bytedance-mini-game)
+- [必接能力](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/guide/minigame/essential-skills)
+- [侧边栏复访](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/develop/guide/open-ability/Introduction-for-tech)
+- [资质规范](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/operation1/norms/credential-norms-for-mini-game)
+- [备案申报](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/guide/minigame/game-filing-application-works)
+- [版本提审](https://developer.open-douyin.com/docs/resource/zh-CN/mini-game/guide/minigame/examineguide)
