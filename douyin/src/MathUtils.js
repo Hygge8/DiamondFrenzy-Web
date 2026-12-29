@@ -7,12 +7,10 @@ class MathUtils {
   /**
    * 圆周率
    */
-  static PI = Math.PI;
 
   /**
    * 2倍圆周率
    */
-  static TWO_PI = Math.PI * 2;
 
   /**
    * 角度转弧度
@@ -248,5 +246,7 @@ class MathUtils {
   }
 }
 
+MathUtils.PI = Math.PI;
+MathUtils.TWO_PI = Math.PI * 2;
 GameGlobal.MathUtils = MathUtils;
 })();

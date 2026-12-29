@@ -214,8 +214,8 @@
       for (let x = 0; x < grid[y].length; x++) {
         const id = y * grid[y].length + x;
         const tile = kind(grid[y][x]);
-        const above = kind(grid[y - 1]?.[x]);
-        const below = kind(grid[y + 1]?.[x]);
+        const above = kind((grid[y - 1] == null ? undefined : grid[y - 1][x]));
+        const below = kind((grid[y + 1] == null ? undefined : grid[y + 1][x]));
         const left = kind(grid[y][x - 1]);
         const right = kind(grid[y][x + 1]);
         // 缓存本格及四邻的材质编号。挖开土层时，只重绘发生变化的接缝。
@@ -562,12 +562,12 @@
 
   function hammerTarget(ctx, level) {
     const { player, playerGrid, tileSize: size } = level;
-    if (player.inventory?.[player.selectedItemIndex]?.type !== 'hammer') return;
+    if ((player.inventory == null || player.inventory[player.selectedItemIndex] == null ? undefined : player.inventory[player.selectedItemIndex].type) !== 'hammer') return;
     const offsets = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
     const [dx, dy] = offsets[player.facingDirection];
     const col = playerGrid.col + dx;
     const row = playerGrid.row + dy;
-    if (level.grid[row]?.[col] !== 'R') return;
+    if ((level.grid[row] == null ? undefined : level.grid[row][col]) !== 'R') return;
     const x = (col + 0.5) * size;
     const y = (row + 0.5) * size;
     glow(ctx, x + size / 4, y + size / 4, size * 0.3, '#ffd347c4');

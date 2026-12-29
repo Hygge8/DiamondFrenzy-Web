@@ -17,3 +17,7 @@ for name in ['utils/MathUtils.js','entities/Entity.js','entities/Player.js','sys
     if name.endswith('LevelManager.js'):
         text=text.replace('ctx.canvas?.width','this.viewportWidth || ctx.canvas?.width').replace('ctx.canvas?.height','this.viewportHeight || ctx.canvas?.height')
     (d/Path(name).name).write_text(text)
+
+# Douyin's production compiler in the CLI rejects ES2020 optional syntax.
+import runpy
+runpy.run_path(str(root / 'tools/lower-douyin-syntax.py'), run_name='__main__')

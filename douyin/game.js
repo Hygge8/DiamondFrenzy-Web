@@ -182,7 +182,7 @@ function renderPlay(){
   const by=boardTop+boardH+30+Math.max(0,(H-bottom-boardTop-boardH-164)/2), k=Math.min(46,(W-42)/6);
   const x=margin+k;
   const controls=[['▲',x,by,'ArrowUp'],['◀',x-k,by+k,'ArrowLeft'],['▼',x,by+k,'ArrowDown'],['▶',x+k,by+k,'ArrowRight']];
-  for(const [label,bx,by2,key] of controls)button(label,bx,by2,k-3,k-3,()=>action(key),{key,active:held?.key===key,size:20});
+  for(const [label,bx,by2,key] of controls)button(label,bx,by2,k-3,k-3,()=>action(key),{key,active:(held != null && held.key===key),size:20});
   button('挥锤',W-margin-96,by+10,96,58,()=>action('Space'),{primary:p.inventory.length>0,key:'Space'});
   txt('得分 '+p.score,W-margin-48,by+89,14,'#f7d896','center');
 }
@@ -195,7 +195,7 @@ function renderOverlay(){
     txt('得分 '+result.score+'  ·  钻石 '+result.diamonds+'  ·  '+timeStr(result.time),W/2,y+60,14,'#a9e6d6','center');
     centerButton(level.currentLevelIndex+1<level.levels.length?'下一关':'返回关卡选择',y+84,()=>level.currentLevelIndex+1<level.levels.length?play(level.currentLevelIndex+1):nav('levels'),true);
   }else if(overlay==='pause'){centerButton('继续探险',y+84,resume,true);}
-  else {txt(result?.reason==='time_limit'?'本关时间用尽':'请重试本关',W/2,y+60,14,'#d4cccc','center');}
+  else {txt((result == null ? undefined : result.reason)==='time_limit'?'本关时间用尽':'请重试本关',W/2,y+60,14,'#d4cccc','center');}
   centerButton('重新开始',y+140,()=>play(level.currentLevelIndex),overlay==='failed'||overlay==='error');
   centerButton('关卡选择',y+196,()=>nav('levels'));
   centerButton('主菜单',y+252,home);
@@ -210,11 +210,11 @@ function frame(){
   }
   requestAnimationFrame(frame);
 }
-function coords(t){return {x:(t.clientX??t.x??t.pageX)/scale,y:(t.clientY??t.y??t.pageY)/scale};}
+function coords(t){return {x:(t.clientX != null ? t.clientX : t.x != null ? t.x : t.pageX)/scale,y:(t.clientY != null ? t.clientY : t.y != null ? t.y : t.pageY)/scale};}
 function hit(t){const {x,y}=coords(t);return buttons.find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);}
-tt.onTouchStart(e=>{if(hidden||held)return;const t=e.changedTouches?.[0]||e.touches?.[0];if(!t)return;const b=hit(t);if(!b)return;if(b.key&&b.key!=='Space'){held={id:t.identifier,key:b.key};}b.fn();});
+tt.onTouchStart(e=>{if(hidden||held)return;const t=(e.changedTouches == null ? undefined : e.changedTouches[0])||(e.touches == null ? undefined : e.touches[0]);if(!t)return;const b=hit(t);if(!b)return;if(b.key&&b.key!=='Space'){held={id:t.identifier,key:b.key};}b.fn();});
 tt.onTouchMove(e=>{if(!held)return;const t=(e.touches||[]).find(t=>t.identifier===held.id);if(!t)return;const b=hit(t);if(!b||!b.key||b.key==='Space'){clearTouch();return;}if(b.key!==held.key){held.key=b.key;action(b.key);}});
-tt.onTouchEnd(e=>{if(held&&(!e.touches?.length||e.changedTouches?.some(t=>t.identifier===held.id)))clearTouch();});
+tt.onTouchEnd(e=>{if(held&&(!(e.touches && e.touches.length)||(e.changedTouches && e.changedTouches.some(t=>t.identifier===held.id))))clearTouch();});
 tt.onTouchCancel(()=>clearTouch());
 tt.onHide(()=>{pause();hidden=true;clearTouch();stopSound();state();last=null;});
 onVisible=()=>{hidden=false;last=null;state();};

@@ -357,7 +357,7 @@ class LevelManager {
       this.player = this._makeFallbackPlayer(x, y);
     }
 
-    const difficulty = GameGlobal.StorageUtils?.get('setting_difficulty', 'normal');
+    const difficulty = (GameGlobal.StorageUtils == null ? undefined : GameGlobal.StorageUtils.get('setting_difficulty', 'normal'));
     const healthByDifficulty = { easy: 5, normal: 3, hard: 1 };
     const maxHealth = healthByDifficulty[difficulty] || healthByDifficulty.normal;
     this.player.maxHealth = maxHealth;
@@ -439,7 +439,7 @@ class LevelManager {
 
   _canAct() {
     return this.isLevelLoaded && !this.isLevelCompleted && !this.isLevelFailed
-      && !this.player.isDead && !this.gameState?.isPaused;
+      && !this.player.isDead && !(this.gameState && this.gameState.isPaused);
   }
 
   update(deltaTime) {
@@ -484,11 +484,11 @@ class LevelManager {
   }
 
   _handleInput() {
-    const input = this.gameState?.inputManager;
+    const input = (this.gameState == null ? undefined : this.gameState.inputManager);
     if (!input) return;
 
     if (this._isInputActive(input, 'Digit1')) {
-      this.player.selectItem?.(0);
+      this.player.selectItem != null && this.player.selectItem(0);
     }
 
     if (this._isInputActive(input, 'Space')) {
@@ -513,7 +513,7 @@ class LevelManager {
 
   _isInputActive(input, code) {
     // 短按立即响应，只有持续按住才需要等待下一步。
-    return input.isKeyPressed?.(code) || (this.moveCooldown <= 0 && input.isKeyDown(code));
+    return (input.isKeyPressed != null && input.isKeyPressed(code)) || (this.moveCooldown <= 0 && input.isKeyDown(code));
   }
 
   movePlayer(dx, dy) {
@@ -560,7 +560,7 @@ class LevelManager {
       this.player.keys--;
       this._setTile(targetCol, targetRow, ' ');
       this._setMessage('已用一把钥匙打开闸门');
-      GameGlobal.audioManager?.playSFX?.('gate.wav', 0.7);
+      GameGlobal.audioManager != null && GameGlobal.audioManager.playSFX != null && GameGlobal.audioManager.playSFX('gate.wav', 0.7);
     }
 
     if (targetTile === '.') {
@@ -607,7 +607,7 @@ class LevelManager {
   }
 
   _useSelectedTool() {
-    const selected = this.player.inventory?.[this.player.selectedItemIndex];
+    const selected = (this.player.inventory == null ? undefined : this.player.inventory[this.player.selectedItemIndex]);
     if (!selected || selected.type !== 'hammer') {
       this._setMessage('先去拾取锤子');
       return false;
@@ -628,7 +628,7 @@ class LevelManager {
       this._setTile(targetCol, targetRow, ' ');
       this.player.score += 25;
       this._setMessage('巨石已敲碎');
-      GameGlobal.audioManager?.playSFX?.('break.wav', 0.7);
+      GameGlobal.audioManager != null && GameGlobal.audioManager.playSFX != null && GameGlobal.audioManager.playSFX('break.wav', 0.7);
       return true;
     }
 
@@ -652,7 +652,7 @@ class LevelManager {
       this.player.score += diamond.value;
 
       if (GameGlobal.audioManager) {
-        GameGlobal.audioManager.playSFX?.('collect_diamond.wav', 0.7);
+        GameGlobal.audioManager.playSFX != null && GameGlobal.audioManager.playSFX('collect_diamond.wav', 0.7);
       }
 
       if (this._isExitUnlocked()) {
@@ -667,9 +667,9 @@ class LevelManager {
       if (item.itemType === 'key') {
         this.player.keys++;
         this._setMessage('已拾取钥匙，走向闸门即可开锁');
-        GameGlobal.audioManager?.playSFX?.('key.wav', 0.7);
+        GameGlobal.audioManager != null && GameGlobal.audioManager.playSFX != null && GameGlobal.audioManager.playSFX('key.wav', 0.7);
       } else {
-        this.player.addItem?.({
+        this.player.addItem != null && this.player.addItem({
           type: item.itemType,
           itemType: item.itemType,
           name: item.name,
@@ -677,7 +677,7 @@ class LevelManager {
           cooldown: 0,
           use: () => true,
         });
-        GameGlobal.audioManager?.playSFX?.('hammer.wav', 0.6);
+        GameGlobal.audioManager != null && GameGlobal.audioManager.playSFX != null && GameGlobal.audioManager.playSFX('hammer.wav', 0.6);
         this._setMessage(`已拾取${item.name}`);
       }
     }
@@ -744,8 +744,8 @@ class LevelManager {
   render(ctx) {
     if (!this.isLevelLoaded) return;
 
-    const canvasWidth = this.viewportWidth || ctx.canvas?.width || this.currentLevel.width;
-    const canvasHeight = this.viewportHeight || ctx.canvas?.height || this.currentLevel.height;
+    const canvasWidth = this.viewportWidth || (ctx.canvas == null ? undefined : ctx.canvas.width) || this.currentLevel.width;
+    const canvasHeight = this.viewportHeight || (ctx.canvas == null ? undefined : ctx.canvas.height) || this.currentLevel.height;
     this._updateCamera(canvasWidth, canvasHeight);
 
     ctx.save();
@@ -784,7 +784,7 @@ class LevelManager {
     this.player.invulnerabilityTimer = 900;
 
     if (GameGlobal.audioManager) {
-      GameGlobal.audioManager.playSFX?.('player_hurt.wav', 0.8);
+      GameGlobal.audioManager.playSFX != null && GameGlobal.audioManager.playSFX('player_hurt.wav', 0.8);
     }
 
     if (this.player.health <= 0) {
@@ -804,7 +804,7 @@ class LevelManager {
     this.isLevelCompleted = true;
 
     if (GameGlobal.audioManager) {
-      GameGlobal.audioManager.playSFX?.('level_complete.wav', 0.8);
+      GameGlobal.audioManager.playSFX != null && GameGlobal.audioManager.playSFX('level_complete.wav', 0.8);
     }
 
     if (this.onLevelComplete) {
@@ -831,7 +831,7 @@ class LevelManager {
   }
 
   _isExitUnlocked() {
-    return this.player?.diamondsCollected >= this.currentLevel?.targetDiamonds;
+    return (this.player == null ? undefined : this.player.diamondsCollected) >= (this.currentLevel == null ? undefined : this.currentLevel.targetDiamonds);
   }
 
   _setPlayerGridPosition(col, row) {
