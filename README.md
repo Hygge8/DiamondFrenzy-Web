@@ -268,3 +268,15 @@ https://hygge8.github.io/DiamondFrenzy-Web/
 - Jest + jsdom
 - `http-server` for local development / 用于本地开发的 `http-server`
 - Docker + Nginx for container deployment / 用于容器部署的 Docker + Nginx
+
+## 抖音发布版本 / Douyin editions
+
+两套独立的运行入口，与原有网页版本并存。此分支不修改原网页源码。
+
+| 版本 | 目录 | 运行方式 | 当前状态 |
+| --- | --- | --- | --- |
+| 原生抖音小游戏（小程序） | [`douyin/`](douyin/) | 抖音开发者工具 / 原生 Canvas | 0.1.2 测试版已上传，尚未正式公开发布 |
+| 抖音小站（互动内容） | [`doubridge/`](doubridge/) | 官方抖音小站 CLI / H5 Canvas | 已生成候选包，静态校验通过；触控、真机、投稿尚未完成 |
+| 经典网页版 | [`index.html`](index.html) | 浏览器 | 原网页保持不变 |
+
+详细区别、运行和验证情况见 [抖音双版本开发说明](docs/DOUYIN-VERSIONS.md)。**保留本项目非商业学习原型的声明。**
